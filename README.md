@@ -1,4 +1,5 @@
 # Project Structure
+###### Here is the Prject Structure for our Assignment. I haven't include the Admin Features though.
 
 ```
 app/
@@ -73,21 +74,24 @@ fun LoginScreen(
     viewModel: AuthViewModel = hiltViewModel() // Hilt provides the ViewModel instance
 ) 
 ```
-### hiltViewModel() retrieves the AuthViewModel with all dependencies injected.
-### The UI observes state and calls functions on the ViewModel.
-No manual ViewModel creation or dependency wiring is needed. 
+- hiltViewModel() retrieves the AuthViewModel with all dependencies injected.
+- The UI observes state and calls functions on the ViewModel.
+- No manual ViewModel creation or dependency wiring is needed. 
 ---
 # Dependencies
- ## What I haven't add
-  ### UI dependencies
+ * What I haven't add!
+
+**UI dependencies**
  - Please add UI or Compose dependencies(I haven't added any yet)
  
  ## Backend Dependencies
-    - Firebase Firestore
-    - Firebase Authentication
-    - Hilt for Dependency Injection
-    - Room for local database
+    - Firebase Firestore ✔️
+    - Firebase Authentication ✔️
+    - Hilt for Dependency Injection ✔️
+    - Room for local database ✔️
 ---
- # I will add more Exaplanation later
- # If you have any questions, please feel free to ask.
- # If you want to contribute, please feel free to do so.
+>I will add more Exaplanation later. :+1:
+
+>If you have any questions, please feel free to ask.
+
+>If you want to contribute, please feel free to do so. :metal:
