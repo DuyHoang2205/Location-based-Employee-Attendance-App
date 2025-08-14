@@ -1,5 +1,6 @@
 # Project Structure
 
+```
 app/
 ├── data/
 │   ├── local/                      # Room database (offline) (Not Done!)
@@ -54,6 +55,7 @@ app/
 ├── MainActivity.kt                  # Hosts NavHostController
 ├── MyApplication.kt                 # Application class
 └── build.gradle
+```
 ---
 # Example Authentication is done for testing purposes
 - AuthRepository.kt: Handles login, signup, and logout using FirebaseAuth.
