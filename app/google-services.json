@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "444831722926",
+    "project_id": "jsc-attendence-tracker",
+    "storage_bucket": "jsc-attendence-tracker.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:444831722926:android:0c9019141d999c51b66c3f",
+        "android_client_info": {
+          "package_name": "com.phuonghai.jscattendanceapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAO_9FM6lGdyd77vHVPHSi4_9PxxsJWXU4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
