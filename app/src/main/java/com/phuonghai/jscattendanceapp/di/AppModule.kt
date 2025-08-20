@@ -1,6 +1,9 @@
 package com.phuonghai.jscattendanceapp.di
 
 import com.google.firebase.auth.FirebaseAuth
+import com.phuonghai.jscattendanceapp.data.repository.AttendanceRepository
+import com.phuonghai.jscattendanceapp.data.repository.AttendanceRepositoryImpl
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -14,4 +17,15 @@ object AppModule {
     @Provides
     @Singleton
     fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindAttendanceRepository(
+        impl: AttendanceRepositoryImpl
+    ): AttendanceRepository
 }
