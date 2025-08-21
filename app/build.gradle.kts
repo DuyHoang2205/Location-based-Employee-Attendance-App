@@ -93,4 +93,7 @@ dependencies {
     // Hilt Navigation Compose integration
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
+    implementation("androidx.compose.material:material-icons-extended")
+
+
 }

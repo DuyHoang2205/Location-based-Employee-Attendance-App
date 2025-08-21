@@ -1,0 +1,66 @@
+package com.phuonghai.jscattendanceapp.ui.navigation
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.ui.graphics.vector.ImageVector
+
+sealed class AppScreen(
+    val route: String,
+    val title: String,
+    val icon: ImageVector,
+    val visibleTo: Set<UserRole>
+) {
+
+    data object Home : AppScreen(
+        route = "home_inner",
+        title = "Home",
+        icon = Icons.Outlined.Home,
+        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR)
+    )
+
+    data object Profile : AppScreen(
+        route = "profile",
+        title = "Profile",
+        icon = Icons.Outlined.AccountCircle,
+        visibleTo = setOf(UserRole.EMPLOYEE)
+    )
+
+    data object Attendance : AppScreen(
+        route = "attendance",
+        title = "Attendance",
+        icon = Icons.Outlined.Event,
+        visibleTo = setOf(UserRole.EMPLOYEE)
+    )
+
+    data object Settings : AppScreen(
+        route = "settings",
+        title = "Settings",
+        icon = Icons.Outlined.Settings,
+        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR)
+    )
+
+
+    data object HRDashboard : AppScreen(
+        route = "hr_dashboard",
+        title = "HR Dashboard",
+        icon = Icons.Outlined.DashboardCustomize,
+        visibleTo = setOf(UserRole.HR)
+    )
+
+
+    data object Reports : AppScreen(
+        route = "hr_reports",
+        title = "Reports",
+        icon = Icons.Outlined.Assessment,
+        visibleTo = setOf(UserRole.HR)
+    )
+}
+
+val AllScreens = listOf(
+    AppScreen.Home,
+    AppScreen.Profile,
+    AppScreen.Attendance,
+    AppScreen.Settings,
+    AppScreen.HRDashboard,
+    AppScreen.Reports
+)

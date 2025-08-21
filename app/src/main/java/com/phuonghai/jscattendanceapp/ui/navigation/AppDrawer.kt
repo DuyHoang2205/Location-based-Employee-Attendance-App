@@ -1,0 +1,39 @@
+package com.phuonghai.jscattendanceapp.ui.navigation
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun AppDrawer(
+    role: UserRole,
+    currentRoute: String?,
+    onItemClick: (AppScreen) -> Unit,
+) {
+    val drawerItems = AllScreens.filter { role in it.visibleTo }
+
+    ModalDrawerSheet {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            val title = if (role == UserRole.HR) "HR Menu" else "Employee Menu"
+            Text(title, style = MaterialTheme.typography.titleMedium)
+        }
+
+        drawerItems.forEach { screen ->
+            NavigationDrawerItem(
+                label = { Text(screen.title) },
+                selected = currentRoute == screen.route,
+                onClick = { onItemClick(screen) },
+                icon = { Icon(screen.icon, contentDescription = null) },
+                modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+            )
+        }
+    }
+}

@@ -7,9 +7,11 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.phuonghai.jscattendanceapp.ui.navigation.AppScaffold
+//import com.phuonghai.jscattendanceapp.ui.navigation.EmployeeScaffold
+import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import com.phuonghai.jscattendanceapp.ui.screen.auth.LoginScreen
 import com.phuonghai.jscattendanceapp.ui.screen.auth.SignUpScreen
-import com.phuonghai.jscattendanceapp.ui.screen.home.HomeScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -37,7 +39,14 @@ fun MyApp() {
             SignUpScreen(navController)
         }
         composable("home") {
-            HomeScreen(navController)
+            AppScaffold(
+                role = UserRole.HR,
+                onLogout = {
+                    navController.navigate("login") {
+                        popUpTo("home") { inclusive = true }
+                    }
+                }
+            )
         }
     }
 }
