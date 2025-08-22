@@ -1,62 +1,75 @@
 # Project Structure
-###### Here is the Prject Structure for our Assignment. I haven't include the Admin Features though.
+###### Here is the Project Structure for our Assignment. I haven't include the Admin Features though.
 
 ```
 app/
 ├── data/
-│   ├── local/                      # Room database (offline) (Not Done!)
+│   ├── local/                      # Room database
 │   │    ├── AttendanceDao.kt
 │   │    ├── AttendanceEntity.kt
 │   │    └── AppDatabase.kt
-│   ├── remote/                     # Firebase Firestore API calls (Not Done!)
+│   ├── remote/                     # Firebase services (WIP)
 │   │    ├── FirebaseService.kt
 │   │    └── AuthService.kt
 │   ├── repository/
-│   │    └── AuthRepository.kt
-│   └── model/                      # Shared models between layers(We add more later)
+│   │    ├── AuthRepository.kt
+│   │    ├── AttendanceRepository.kt
+│   │    └── AttendanceRepositoryImpl.kt
+│   └── model/
 │        ├── Attendance.kt
 │        └── User.kt 
 │
-├── domain/                         # Business logic(We can also add business logic in viewModel)
+├── domain/
 │    ├── usecase/
 │    │    ├── CheckInUseCase.kt
 │    │    ├── GetAttendanceHistoryUseCase.kt
 │    │    └── SyncOfflineDataUseCase.kt
-│       
+│
 ├── ui/
-│    ├── navigation/                # Navigation folder
-│    │    ├── NavGraph.kt            # Defines navigation graph
-│    │    └── Routes.kt              # Sealed class or constants for routes
-│    │
-│    ├── auth/                       # Login/Register screen
+│    ├── auth/
 │    │    ├── LoginScreen.kt
 │    │    ├── SignupScreen.kt
 │    │    └── AuthViewModel.kt
-│    ├── home/                       # Show HomeScreen after login or Dashboard
-│    │    ├── HomeScreen.kt
-│    │    └── HomeViewModel.kt
-│    ├── attendance/                 # Check-in/out + history (Add more screens Accordingly)
+│    ├── home/
+│    │    └── HomeScreen.kt
+│    ├── attendance/
 │    │    ├── AttendanceScreen.kt
-│    │    ├── AttendanceViewModel.kt
-│    │    └── components/            # Reusable Compose UI
-│    └── theme/                      # Colors, typography, styles
-│         ├── Color.kt
-│         ├── Theme.kt
-│         └── Type.kt
+│    │    └── AttendanceViewModel.kt
+│    ├── navigation/                # (WIP) NavGraph, Routes
+│    └── theme/                     # Material3 theme setup
 │
-├── utils/                           # Helper classes (In case needed)
+├── utils/                          # Helper classes
 │    ├── LocationUtils.kt
-│    |── DateTimeFormat.kt
-│    
-│    
+│    └── DateTimeFormat.kt
 │
-├── di/                              # Dependency injection (Hilt)
-│    └── AppModule.kt
+├── di/                             # Dependency injection
+│    ├── AppModule.kt
+│    └── DatabaseModule.kt
 │
-├── MainActivity.kt                  # Hosts NavHostController
-├── MyApplication.kt                 # Application class
+├── MainActivity.kt
+├── MyApplication.kt
 └── build.gradle
 ```
+---
+# 🛠️ Tech Stack
+- Language: Kotlin
+- UI: Jetpack Compose + Material3
+- Architecture: MVVM + Clean Architecture
+- Database: Room (local persistence)
+- Backend: Firebase Authentication (working), Firestore (planned)
+- DI: Hilt
+---
+# ⚙️ Setup Instructions
+
+1. Clone the repo:
+```
+git clone <repo-url>
+```
+2. Open in Android Studio (latest).
+3. Add your google-services.json from Firebase Console → App Settings.
+4. Run Gradle sync.
+5. Launch the app on an emulator/real device.
+6. Other: Coroutines, StateFlow for reactive UI
 ---
 # Example Authentication is done for testing purposes
 - AuthRepository.kt: Handles login, signup, and logout using FirebaseAuth.
@@ -89,6 +102,13 @@ fun LoginScreen(
     - Firebase Authentication ✔️
     - Hilt for Dependency Injection ✔️
     - Room for local database ✔️
+---
+👨‍💻 Contributors
+
+Hoang Nguyen Bao Duy - s3927196
+Yeir Thu Aung - S3912026
+Ton Dat Toan - S4070286
+Nguyen Thi Ngoan - S3912026
 ---
 >I will add more Exaplanation later. :+1:
 

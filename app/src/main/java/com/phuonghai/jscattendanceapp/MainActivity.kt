@@ -25,19 +25,15 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MyApp() {
     val navController = rememberNavController()
+    val start = if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser != null)
+        "home" else "login"
 
-    NavHost(
+    androidx.navigation.compose.NavHost(
         navController = navController,
-        startDestination = "login"
+        startDestination = start
     ) {
-        composable("login") {
-            LoginScreen(navController)
-        }
-        composable("signup") {
-            SignUpScreen(navController)
-        }
-        composable("home") {
-            HomeScreen(navController)
-        }
+        composable("login") { LoginScreen(navController) }
+        composable("signup") { SignUpScreen(navController) }
+        composable("home") { HomeScreen(navController) }
     }
 }
