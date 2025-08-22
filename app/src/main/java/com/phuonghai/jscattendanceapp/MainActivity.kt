@@ -7,9 +7,11 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.phuonghai.jscattendanceapp.ui.navigation.AppScaffold
+//import com.phuonghai.jscattendanceapp.ui.navigation.EmployeeScaffold
+import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import com.phuonghai.jscattendanceapp.ui.screen.auth.LoginScreen
 import com.phuonghai.jscattendanceapp.ui.screen.auth.SignUpScreen
-import com.phuonghai.jscattendanceapp.ui.screen.home.HomeScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -25,15 +27,26 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MyApp() {
     val navController = rememberNavController()
-    val start = if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser != null)
-        "home" else "login"
 
-    androidx.navigation.compose.NavHost(
+    NavHost(
         navController = navController,
-        startDestination = start
+        startDestination = "login"
     ) {
-        composable("login") { LoginScreen(navController) }
-        composable("signup") { SignUpScreen(navController) }
-        composable("home") { HomeScreen(navController) }
+        composable("login") {
+            LoginScreen(navController)
+        }
+        composable("signup") {
+            SignUpScreen(navController)
+        }
+        composable("home") {
+            AppScaffold(
+                role = UserRole.HR,
+                onLogout = {
+                    navController.navigate("login") {
+                        popUpTo("home") { inclusive = true }
+                    }
+                }
+            )
+        }
     }
 }

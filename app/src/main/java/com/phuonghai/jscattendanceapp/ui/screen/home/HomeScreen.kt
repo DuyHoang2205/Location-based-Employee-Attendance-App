@@ -1,6 +1,5 @@
 package com.phuonghai.jscattendanceapp.ui.screen.home
 
-import android.graphics.Color.blue
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -13,7 +12,7 @@ import com.google.firebase.auth.FirebaseAuth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(navController: NavController) {
+fun HomeScreen(navController: NavController?) {
     val user = FirebaseAuth.getInstance().currentUser
 
     Scaffold(
@@ -24,14 +23,14 @@ fun HomeScreen(navController: NavController) {
                     TextButton(
                         onClick = {
                             FirebaseAuth.getInstance().signOut()
-                            navController.navigate("login") {
+                            navController?.navigate("login") {
                                 popUpTo("home") { inclusive = true }
                             }
                         }
                     ) {
                         Text(
                             text = "Logout",
-                            color = Color.Red// Red color for logout button
+                            color = Color.Red
                         )
                     }
                 }
@@ -49,7 +48,7 @@ fun HomeScreen(navController: NavController) {
             ) {
                 Text(text = "Welcome, ${user?.email ?: "Guest"}!")
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(text = "You are now logged in ✅")
+                Text(text = "You are now logged in")
             }
         }
     }
