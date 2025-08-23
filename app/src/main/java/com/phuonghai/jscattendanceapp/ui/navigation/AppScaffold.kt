@@ -18,6 +18,8 @@ import com.phuonghai.jscattendanceapp.ui.component.employee.screen.SettingScreen
 import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
 import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
+import com.phuonghai.jscattendanceapp.ui.screen.dashboard.DashboardScreen
+import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,8 +45,8 @@ fun AppScaffold(
                     if (currentRoute != screen.route) {
                         navController.navigate(screen.route) {
                             launchSingleTop = true
-                            popUpTo(navController.graph.startDestinationId) { saveState = true }
-                            restoreState = true
+                            popUpTo(navController.graph.startDestinationId) { inclusive = false }
+
                         }
                     }
                 }
@@ -76,8 +78,14 @@ fun AppScaffold(
                 composable(AppScreen.Profile.route) { ProfileScreen() }
                 composable(AppScreen.Attendance.route) { AttendanceScreen() }
                 composable(AppScreen.Settings.route) { SettingScreen() }
-                composable(AppScreen.HRDashboard.route) { HRDashboardContent() }
-                composable(AppScreen.Reports.route) { HRReportsContent() }
+                composable(AppScreen.HRDashboard.route) {
+                    DashboardScreen(
+                        onViewReport = { navController.navigate(AppScreen.Reports.route) },
+                        onGenerateReport = { navController.navigate(AppScreen.Reports.route) }
+                    )
+
+                }
+                composable(AppScreen.Reports.route) { AttendanceReportScreen() }
             }
         }
     }
@@ -96,10 +104,6 @@ fun AppScaffold(
 
 @Composable private fun HRDashboardContent() {
     Text("HR Dashboard", modifier = Modifier.padding(16.dp))
-}
-
-@Composable private fun HRStaffContent() {
-    Text("HR Staff", modifier = Modifier.padding(16.dp))
 }
 
 @Composable private fun HRReportsContent() {
