@@ -19,6 +19,7 @@ fun AttendanceScreen(
     val records by viewModel.records.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text("Attendance History", style = MaterialTheme.typography.titleLarge)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
