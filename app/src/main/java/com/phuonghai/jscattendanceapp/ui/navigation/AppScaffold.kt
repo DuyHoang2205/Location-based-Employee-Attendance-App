@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 import com.phuonghai.jscattendanceapp.ui.screen.dashboard.DashboardScreen
 import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
+import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminDashboardScreen
+import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminGeofenceScreen
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,6 +35,12 @@ fun AppScaffold(
     val scope = rememberCoroutineScope()
     val currentBackStack by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStack?.destination?.route
+    val startDest = when (role) {
+        UserRole.ADMIN -> AppScreen.AdminDashboard.route
+        UserRole.HR    -> AppScreen.HRDashboard.route
+        else           -> AppScreen.Home.route
+    }
+
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -70,31 +78,49 @@ fun AppScaffold(
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = AppScreen.Home.route,
+                startDestination = startDest,
                 modifier = Modifier.padding(innerPadding)
             ) {
-                // Shared/Employee
+                // shared/employee
                 composable(AppScreen.Home.route) { HomeContent() }
                 composable(AppScreen.Profile.route) { ProfileScreen() }
                 composable(AppScreen.Attendance.route) { AttendanceScreen() }
                 composable(AppScreen.Settings.route) { SettingScreen() }
+
+                // HR
                 composable(AppScreen.HRDashboard.route) {
                     DashboardScreen(
                         onViewReport = { navController.navigate(AppScreen.Reports.route) },
                         onGenerateReport = { navController.navigate(AppScreen.Reports.route) }
                     )
-
                 }
                 composable(AppScreen.Reports.route) { AttendanceReportScreen() }
+
+                // ADMIN
+                composable(AppScreen.AdminDashboard.route) {
+                    AdminDashboardScreen(
+                        onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
+                    )
+                }
+                composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() }
             }
+
         }
+
     }
 }
 
-@Composable private fun titleForRoute(route: String?, role: UserRole): String {
+
+
+@Composable
+private fun titleForRoute(route: String?, role: UserRole): String {
     val visible = AllScreens.filter { role in it.visibleTo }
     return visible.firstOrNull { it.route == route }?.title
-        ?: if (role == UserRole.HR) "HR" else "Employee"
+        ?: when (role) {
+            UserRole.ADMIN -> "System Admin"
+            UserRole.HR    -> "HR"
+            else           -> "Employee"
+        }
 }
 
 
@@ -109,3 +135,4 @@ fun AppScaffold(
 @Composable private fun HRReportsContent() {
     Text("HR Reports", modifier = Modifier.padding(16.dp))
 }
+

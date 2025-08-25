@@ -22,7 +22,11 @@ fun AppDrawer(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            val title = if (role == UserRole.HR) "HR Menu" else "Employee Menu"
+            val title = when (role) {
+                UserRole.ADMIN -> "Admin Menu"
+                UserRole.HR    -> "HR Menu"
+                else           -> "Employee Menu"
+            }
             Text(title, style = MaterialTheme.typography.titleMedium)
         }
 
