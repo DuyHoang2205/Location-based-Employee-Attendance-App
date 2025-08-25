@@ -1,22 +1,55 @@
 package com.phuonghai.jscattendanceapp.ui.screen.attendence
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.os.Build
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.google.android.gms.location.Geofence
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
-import java.text.SimpleDateFormat
-import java.util.*
+import com.phuonghai.jscattendanceapp.utils.GeofenceUtils
 
+@RequiresApi(Build.VERSION_CODES.Q)
+@SuppressLint("MissingPermission")
 @Composable
 fun AttendanceScreen(
     viewModel: AttendanceViewModel = hiltViewModel()
 ) {
     val records by viewModel.records.collectAsState()
+    val context = LocalContext.current
+
+    var hasFineLocation by remember { mutableStateOf(false) }
+    var hasBackgroundLocation by remember { mutableStateOf(false) }
+
+    // Launchers for requesting permissions
+    val fineLocationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasFineLocation = granted
+        if (!granted) {
+            Log.e("AttendanceScreen", "Fine location permission denied")
+        }
+    }
+
+    val backgroundLocationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasBackgroundLocation = granted
+        if (!granted) {
+            Log.e("AttendanceScreen", "Background location permission denied")
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Row(
@@ -25,22 +58,38 @@ fun AttendanceScreen(
         ) {
             Button(
                 onClick = {
-                    // Insert dummy record
-                    viewModel.addAttendance(
-                        AttendanceRecord(
-                            employeeId = "EMP001",
-                            timestamp = System.currentTimeMillis(),
-                            latitude = 10.7626,
-                            longitude = 106.6601,
-                            accuracyM = 5f,
-                            status = "Synced",
-                            note = "Test check-in"
-                        )
-                    )
+                    if (!hasFineLocation) {
+                        fineLocationLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                    } else {
+                        try {
+                            val geofence = GeofenceUtils.buildGeofence(
+                                id = "office",
+                                lat = 10.7626,
+                                lng = 106.6601,
+                                radius = 500f // 👈 bigger radius for emulator testing
+                            )
+                            val request = GeofenceUtils.buildRequest(geofence)
+                            val client = GeofenceUtils.getClient(context)
+
+                            client.addGeofences(
+                                request,
+                                GeofenceUtils.getPendingIntent(context)
+                            )
+                                .addOnSuccessListener {
+                                    Log.d("AttendanceScreen", "Geofence added successfully (fine location only)")
+                                }
+                                .addOnFailureListener { e ->
+                                    Log.e("AttendanceScreen", "Failed to add geofence: ${e.message}")
+                                }
+                        } catch (se: SecurityException) {
+                            Log.e("AttendanceScreen", "Location permission missing", se)
+                        }
+                    }
+
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Add Dummy")
+                Text("Enable Geofence")
             }
 
             OutlinedButton(
@@ -56,6 +105,8 @@ fun AttendanceScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        Text("Attendance History", style = MaterialTheme.typography.titleMedium)
+
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(records) { record ->
                 AttendanceCard(record)
@@ -64,14 +115,8 @@ fun AttendanceScreen(
     }
 }
 
-//Mock up data for testing purposes
 @Composable
 fun AttendanceCard(record: AttendanceRecord) {
-    // Formatters (remember to cache with remember to avoid recreation)
-    val dateFormatter = remember {
-        SimpleDateFormat("EEE, MMM d • HH:mm", Locale.getDefault())
-    }
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -79,13 +124,9 @@ fun AttendanceCard(record: AttendanceRecord) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
-            Text(text = "Employee: ${record.employeeId}", style = MaterialTheme.typography.bodyLarge)
-            Text(text = "Status: ${record.status}", style = MaterialTheme.typography.bodyMedium)
-            Text(text = "Note: ${record.note ?: "—"}", style = MaterialTheme.typography.bodySmall)
-            Text(
-                text = "Time: ${dateFormatter.format(Date(record.timestamp))}",
-                style = MaterialTheme.typography.bodySmall
-            )
+            Text("Status: ${record.status}")
+            val formatter = java.text.DateFormat.getTimeInstance()
+            Text("Time: ${formatter.format(record.timestamp)}")
         }
     }
 }

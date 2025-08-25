@@ -104,11 +104,10 @@ fun LoginScreen(
     - Room for local database ✔️
 ---
 👨‍💻 Contributors
-
-Hoang Nguyen Bao Duy - s3927196
-Yeir Thu Aung - S3912026
-Ton Dat Toan - S4070286
-Nguyen Thi Ngoan - S3912026
+- Hoang Nguyen Bao Duy - s3927196
+- Yeir Thu Aung - S3912026
+- Ton Dat Toan - S4070286
+- Nguyen Thi Ngoan - S3912026
 ---
 >I will add more Exaplanation later. :+1:
 

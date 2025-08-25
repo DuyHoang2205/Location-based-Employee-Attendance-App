@@ -1,5 +1,7 @@
 package com.phuonghai.jscattendanceapp.ui.navigation
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
@@ -20,6 +22,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 
 
+@RequiresApi(Build.VERSION_CODES.Q)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppScaffold(
@@ -68,7 +71,8 @@ fun AppScaffold(
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = AppScreen.Home.route,
+//                startDestination = AppScreen.Home.route,
+                startDestination = AppScreen.Attendance.route, //for geofencing testing
                 modifier = Modifier.padding(innerPadding)
             ) {
                 // Shared/Employee
@@ -78,6 +82,7 @@ fun AppScaffold(
                 composable(AppScreen.Settings.route) { SettingScreen() }
                 composable(AppScreen.HRDashboard.route) { HRDashboardContent() }
                 composable(AppScreen.Reports.route) { HRReportsContent() }
+                composable(AppScreen.Attendance.route) { AttendanceScreen() }
             }
         }
     }
