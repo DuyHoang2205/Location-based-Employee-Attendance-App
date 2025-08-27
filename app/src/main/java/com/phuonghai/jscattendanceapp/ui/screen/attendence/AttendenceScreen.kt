@@ -34,7 +34,7 @@ fun AttendanceScreen(
         )
 
         Spacer(modifier = Modifier.height(10.dp))
-        FilterChipsTest(
+        FilterChips(
             filters = filters,
             selectedFilter = selectedFilter,
             onFilterSelected = {
@@ -113,7 +113,7 @@ fun AttendanceCard(record: AttendanceRecord) {
 }
 
 @Composable
-fun FilterChipsTest(
+fun FilterChips(
     filters: List<String>,
     selectedFilter: String,
     onFilterSelected: (String) -> Unit
@@ -125,24 +125,6 @@ fun FilterChipsTest(
                 text = label,
                 selected = (label == selectedFilter),
                 onClick = { onFilterSelected(label) })
-        }
-    }
-}
-
-@Composable
-fun FilterChips()
-{
-    var selected by remember { mutableStateOf("All") }
-    val filters = listOf("All", "Synced", "Pending", "Flagged", "This week", "Test")
-
-    FlowRow(modifier = Modifier.padding(8.dp))
-    {
-        filters.forEach { label ->
-            ChipItem(
-                text = label,
-                selected = (label == selected),
-                onClick = { selected = label }
-            )
         }
     }
 }
