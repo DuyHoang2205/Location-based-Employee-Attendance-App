@@ -33,13 +33,31 @@ fun AttendanceScreen(
             shape = RoundedCornerShape(20.dp)
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(5.dp))
         FilterChips(
             filters = filters,
             selectedFilter = selectedFilter,
             onFilterSelected = {
                 filter -> selectedFilter = filter
             })
+
+        when (selectedFilter) {
+            "All" -> {
+                Text("Showing all records")
+            }
+
+            "Synced" -> {
+                Text("Showing synced records")
+            }
+
+            "Pending" -> {
+                Text("Showing pending records")
+            }
+
+            else -> {
+                Text("Other filter selected")
+            }
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -119,7 +137,7 @@ fun FilterChips(
     onFilterSelected: (String) -> Unit
 )
 {
-    FlowRow(modifier = Modifier.padding(8.dp)) {
+    FlowRow(modifier = Modifier.padding(4.dp)) {
         filters.forEach { label ->
             ChipItem(
                 text = label,
