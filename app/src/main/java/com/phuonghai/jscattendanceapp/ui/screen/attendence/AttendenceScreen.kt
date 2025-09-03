@@ -32,22 +32,25 @@ fun AttendanceScreen(
     var hasFineLocation by remember { mutableStateOf(false) }
     var hasBackgroundLocation by remember { mutableStateOf(false) }
 
-    // Launchers for requesting permissions
-    val fineLocationLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        hasFineLocation = granted
-        if (!granted) {
-            Log.e("AttendanceScreen", "Fine location permission denied")
-        }
-    }
-
+    // Launcher for background location
     val backgroundLocationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         hasBackgroundLocation = granted
         if (!granted) {
             Log.e("AttendanceScreen", "Background location permission denied")
+        }
+    }
+    // Launcher for fine location
+    val fineLocationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasFineLocation = granted
+        if (!granted) {
+            Log.e("AttendanceScreen", "Fine location permission denied")
+        } else {
+            // If fine granted, now request background on Android 10+
+            backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
         }
     }
 
@@ -60,13 +63,15 @@ fun AttendanceScreen(
                 onClick = {
                     if (!hasFineLocation) {
                         fineLocationLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !hasBackgroundLocation) {
+                        backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                     } else {
                         try {
                             val geofence = GeofenceUtils.buildGeofence(
                                 id = "office",
-                                lat = 10.7626,
-                                lng = 106.6601,
-                                radius = 500f // 👈 bigger radius for emulator testing
+                                lat = 10.7294239,
+                                lng = 106.6932585,
+                                radius = 100f
                             )
                             val request = GeofenceUtils.buildRequest(geofence)
                             val client = GeofenceUtils.getClient(context)
@@ -76,7 +81,7 @@ fun AttendanceScreen(
                                 GeofenceUtils.getPendingIntent(context)
                             )
                                 .addOnSuccessListener {
-                                    Log.d("AttendanceScreen", "Geofence added successfully (fine location only)")
+                                    Log.d("AttendanceScreen", "Geofence added successfully")
                                 }
                                 .addOnFailureListener { e ->
                                     Log.e("AttendanceScreen", "Failed to add geofence: ${e.message}")
@@ -85,7 +90,6 @@ fun AttendanceScreen(
                             Log.e("AttendanceScreen", "Location permission missing", se)
                         }
                     }
-
                 },
                 modifier = Modifier.weight(1f)
             ) {
@@ -115,18 +119,27 @@ fun AttendanceScreen(
     }
 }
 
-@Composable
-fun AttendanceCard(record: AttendanceRecord) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text("Status: ${record.status}")
-            val formatter = java.text.DateFormat.getTimeInstance()
-            Text("Time: ${formatter.format(record.timestamp)}")
+    @Composable
+    fun AttendanceCard(record: AttendanceRecord) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            Column(modifier = Modifier.padding(12.dp)) {
+                // Status
+                Text("Status: ${record.status}")
+
+                // Timestamp
+                val formatter = java.text.DateFormat.getTimeInstance()
+                Text("Time: ${formatter.format(record.timestamp)}")
+
+                // Coordinates
+                Text("Lat: %.5f, Lng: %.5f".format(record.latitude, record.longitude))
+
+                // Accuracy
+                Text("Accuracy: ±${record.accuracyM} m")
+            }
         }
     }
-}

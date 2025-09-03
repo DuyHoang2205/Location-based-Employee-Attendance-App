@@ -18,6 +18,7 @@ object GeofenceUtils {
             .setTransitionTypes(
                 Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_EXIT
             )
+            .setLoiteringDelay(60_000)
             .build()
     }
 
@@ -33,9 +34,14 @@ object GeofenceUtils {
     }
 
     fun getPendingIntent(context: Context): PendingIntent {
-        val intent = Intent(context, GeofenceBroadcastReceiver::class.java)
+        val intent = Intent(context.applicationContext, GeofenceBroadcastReceiver::class.java).apply {
+            action = "com.phuonghai.jscattendanceapp.ACTION_GEOFENCE_EVENT"
+        }
         return PendingIntent.getBroadcast(
-            context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+            context.applicationContext,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 }

@@ -40,7 +40,7 @@ fun MyApp() {
         }
         composable("home") {
             AppScaffold(
-                role = UserRole.HR,
+                role = UserRole.EMPLOYEE,
                 onLogout = {
                     navController.navigate("login") {
                         popUpTo("home") { inclusive = true }
