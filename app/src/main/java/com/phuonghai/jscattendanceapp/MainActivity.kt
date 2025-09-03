@@ -40,8 +40,7 @@ fun MyApp() {
         }
         composable("home") {
             AppScaffold(
-//                role = UserRole.HR,
-                role = UserRole.EMPLOYEE,
+                role = UserRole.ADMIN,
                 onLogout = {
                     navController.navigate("login") {
                         popUpTo("home") { inclusive = true }
@@ -49,5 +48,9 @@ fun MyApp() {
                 }
             )
         }
+
+
+
+
     }
 }

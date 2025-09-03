@@ -3,7 +3,7 @@ package com.phuonghai.jscattendanceapp.ui.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.ui.graphics.vector.ImageVector
-
+import androidx.compose.material.icons.outlined.Place
 sealed class AppScreen(
     val route: String,
     val title: String,
@@ -15,7 +15,7 @@ sealed class AppScreen(
         route = "home_inner",
         title = "Home",
         icon = Icons.Outlined.Home,
-        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR)
+        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR, UserRole.ADMIN)
     )
 
     data object Profile : AppScreen(
@@ -36,7 +36,7 @@ sealed class AppScreen(
         route = "settings",
         title = "Settings",
         icon = Icons.Outlined.Settings,
-        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR)
+        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR, UserRole.ADMIN)
     )
 
 
@@ -47,8 +47,22 @@ sealed class AppScreen(
         visibleTo = setOf(UserRole.HR)
     )
 
+    data object AdminDashboard : AppScreen(
+        route = "admin_dashboard",
+        title = "Admin Dashboard",
+        icon = Icons.Outlined.ManageAccounts,
+        visibleTo = setOf(UserRole.ADMIN)
+    )
 
-    data object Reports : AppScreen(
+    data object AdminGeofence : AppScreen(
+        route = "admin_geofence",
+        title = "Manage Geo-Fence",
+        icon = Icons.Outlined.Place,
+        visibleTo = setOf(UserRole.ADMIN)
+    )
+
+
+        data object Reports : AppScreen(
         route = "hr_reports",
         title = "Reports",
         icon = Icons.Outlined.Assessment,
@@ -57,10 +71,15 @@ sealed class AppScreen(
 }
 
 val AllScreens = listOf(
+    //share
     AppScreen.Home,
     AppScreen.Profile,
     AppScreen.Attendance,
     AppScreen.Settings,
+    //HR
     AppScreen.HRDashboard,
-    AppScreen.Reports
+    AppScreen.Reports,
+    //Admin
+    AppScreen.AdminDashboard,
+    AppScreen.AdminGeofence
 )
