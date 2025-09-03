@@ -15,21 +15,27 @@ sealed class AppScreen(
         route = "home_inner",
         title = "Home",
         icon = Icons.Outlined.Home,
-        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR)
+        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR, UserRole.ADMIN)
     )
 
     data object Profile : AppScreen(
         route = "profile",
         title = "Profile",
         icon = Icons.Outlined.AccountCircle,
-        visibleTo = setOf(UserRole.EMPLOYEE)
+        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR, UserRole.ADMIN)
     )
 
     data object Attendance : AppScreen(
         route = "attendance",
         title = "Attendance",
         icon = Icons.Outlined.Event,
-        visibleTo = setOf(UserRole.EMPLOYEE)
+        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.ADMIN)
+    )
+    data object Admin : AppScreen(
+        route = "admin",
+        title = "Admin",
+        icon = Icons.Outlined.Event,
+        visibleTo = setOf(UserRole.ADMIN)
     )
 
     data object Settings : AppScreen(
@@ -62,5 +68,6 @@ val AllScreens = listOf(
     AppScreen.Attendance,
     AppScreen.Settings,
     AppScreen.HRDashboard,
-    AppScreen.Reports
+    AppScreen.Reports,
+    AppScreen.Admin
 )

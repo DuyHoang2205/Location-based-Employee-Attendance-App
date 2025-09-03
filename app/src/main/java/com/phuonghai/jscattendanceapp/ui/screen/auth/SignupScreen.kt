@@ -18,6 +18,7 @@ fun SignUpScreen(
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf("") }
     val authState by viewModel.authState.collectAsState()
 
     Column(
@@ -30,6 +31,14 @@ fun SignUpScreen(
         Text("Sign Up", style = MaterialTheme.typography.headlineMedium)
 
         Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text("Full Name") }
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
 
         OutlinedTextField(
             value = email,
@@ -48,7 +57,7 @@ fun SignUpScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Button(onClick = { viewModel.signup(email, password) }) {
+        Button(onClick = { viewModel.signup(email, password, name) }) {
             Text("Sign Up")
         }
 
@@ -58,17 +67,20 @@ fun SignUpScreen(
             Text("Already have an account? Log in")
         }
 
-        // Observe signup result
-        authState?.let {
-            if (it == "Signup success") {
+        when (authState) {
+            is AuthState.Loading -> Text("Creating account...")
+            is AuthState.Authenticated -> {
                 LaunchedEffect(Unit) {
                     navController.navigate("home") {
                         popUpTo("signup") { inclusive = true }
                     }
                 }
-            } else if (it.isNotBlank() && it != "Logged out") {
-                Text(it, color = MaterialTheme.colorScheme.error)
             }
+            is AuthState.Error -> {
+                val errorMsg = (authState as AuthState.Error).message
+                Text(errorMsg, color = MaterialTheme.colorScheme.error)
+            }
+            else -> {}
         }
     }
 }

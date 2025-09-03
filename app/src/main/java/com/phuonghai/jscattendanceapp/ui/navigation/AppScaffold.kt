@@ -13,11 +13,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.phuonghai.jscattendanceapp.ui.component.employee.screen.ProfileScreen
 import com.phuonghai.jscattendanceapp.ui.component.employee.screen.SettingScreen
 import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
 import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
+import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminScreen
+import com.phuonghai.jscattendanceapp.ui.component.employee.screen.ProfileScreen
+
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,6 +75,7 @@ fun AppScaffold(
             ) {
                 // Shared/Employee
                 composable(AppScreen.Home.route) { HomeContent() }
+                composable(AppScreen.Admin.route) { AdminScreen() }
                 composable(AppScreen.Profile.route) { ProfileScreen() }
                 composable(AppScreen.Attendance.route) { AttendanceScreen() }
                 composable(AppScreen.Settings.route) { SettingScreen() }
@@ -83,12 +86,16 @@ fun AppScaffold(
     }
 }
 
-@Composable private fun titleForRoute(route: String?, role: UserRole): String {
+@Composable
+private fun titleForRoute(route: String?, role: UserRole): String {
     val visible = AllScreens.filter { role in it.visibleTo }
     return visible.firstOrNull { it.route == route }?.title
-        ?: if (role == UserRole.HR) "HR" else "Employee"
+        ?: when (role) {
+            UserRole.HR -> "HR"
+            UserRole.ADMIN -> "Admin"
+            UserRole.EMPLOYEE -> "Employee"
+        }
 }
-
 
 @Composable private fun HomeContent() {
     Text("Home", modifier = Modifier.padding(16.dp))
