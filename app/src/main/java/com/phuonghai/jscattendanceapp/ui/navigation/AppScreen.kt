@@ -3,7 +3,7 @@ package com.phuonghai.jscattendanceapp.ui.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.ui.graphics.vector.ImageVector
-
+import androidx.compose.material.icons.outlined.Place
 sealed class AppScreen(
     val route: String,
     val title: String,
@@ -42,7 +42,7 @@ sealed class AppScreen(
         route = "settings",
         title = "Settings",
         icon = Icons.Outlined.Settings,
-        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR)
+        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR, UserRole.ADMIN)
     )
 
 
@@ -63,11 +63,15 @@ sealed class AppScreen(
 }
 
 val AllScreens = listOf(
+    //share
     AppScreen.Home,
     AppScreen.Profile,
     AppScreen.Attendance,
     AppScreen.Settings,
+    //HR
     AppScreen.HRDashboard,
     AppScreen.Reports,
-    AppScreen.Admin
+    //Admin
+    AppScreen.AdminDashboard,
+    AppScreen.AdminGeofence
 )

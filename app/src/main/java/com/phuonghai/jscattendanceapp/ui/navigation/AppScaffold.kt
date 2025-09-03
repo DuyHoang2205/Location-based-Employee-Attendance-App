@@ -20,6 +20,10 @@ import androidx.compose.ui.unit.dp
 import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminScreen
 import com.phuonghai.jscattendanceapp.ui.component.employee.screen.ProfileScreen
 
+import com.phuonghai.jscattendanceapp.ui.screen.dashboard.DashboardScreen
+import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
+import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminDashboardScreen
+import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminGeofenceScreen
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,7 +79,6 @@ fun AppScaffold(
             ) {
                 // Shared/Employee
                 composable(AppScreen.Home.route) { HomeContent() }
-                composable(AppScreen.Admin.route) { AdminScreen() }
                 composable(AppScreen.Profile.route) { ProfileScreen() }
                 composable(AppScreen.Attendance.route) { AttendanceScreen() }
                 composable(AppScreen.Settings.route) { SettingScreen() }
