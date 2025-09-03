@@ -29,7 +29,7 @@ sealed class AppScreen(
         route = "attendance",
         title = "Attendance",
         icon = Icons.Outlined.Event,
-        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.ADMIN)
+        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR)
     )
     data object AdminDashboard : AppScreen(
         route = "AdminDashboard",
@@ -39,9 +39,9 @@ sealed class AppScreen(
     )
     data object AdminGeofence : AppScreen(
         route = "AdminGeofence",
-        title = "AdminGeofence",
+        title = "Geofence",
         icon = Icons.Outlined.Event,
-        visibleTo = setOf(UserRole.ADMIN)
+        visibleTo = setOf(UserRole.ADMIN, UserRole.HR)
     )
 
     data object Settings : AppScreen(
