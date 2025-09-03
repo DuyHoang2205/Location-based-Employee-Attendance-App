@@ -84,6 +84,7 @@ fun CheckInCard()
         }
     }
 }
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Avatar()
 {

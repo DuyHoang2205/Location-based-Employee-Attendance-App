@@ -31,9 +31,15 @@ sealed class AppScreen(
         icon = Icons.Outlined.Event,
         visibleTo = setOf(UserRole.EMPLOYEE, UserRole.ADMIN)
     )
-    data object Admin : AppScreen(
-        route = "admin",
-        title = "Admin",
+    data object AdminDashboard : AppScreen(
+        route = "AdminDashboard",
+        title = "AdminDashboard",
+        icon = Icons.Outlined.Event,
+        visibleTo = setOf(UserRole.ADMIN)
+    )
+    data object AdminGeofence : AppScreen(
+        route = "AdminGeofence",
+        title = "AdminGeofence",
         icon = Icons.Outlined.Event,
         visibleTo = setOf(UserRole.ADMIN)
     )
