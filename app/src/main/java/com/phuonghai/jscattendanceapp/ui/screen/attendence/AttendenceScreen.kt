@@ -2,6 +2,7 @@ package com.phuonghai.jscattendanceapp.ui.screen.attendence
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Build
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.google.android.gms.location.Geofence
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
+import com.phuonghai.jscattendanceapp.utils.GeofenceService
 import com.phuonghai.jscattendanceapp.utils.GeofenceUtils
 
 @RequiresApi(Build.VERSION_CODES.Q)
@@ -29,10 +31,11 @@ fun AttendanceScreen(
     val records by viewModel.records.collectAsState()
     val context = LocalContext.current
 
+    var hasCoarseLocation by remember { mutableStateOf(false) }
     var hasFineLocation by remember { mutableStateOf(false) }
     var hasBackgroundLocation by remember { mutableStateOf(false) }
 
-    // Launcher for background location
+// Launcher for background location
     val backgroundLocationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -41,18 +44,30 @@ fun AttendanceScreen(
             Log.e("AttendanceScreen", "Background location permission denied")
         }
     }
-    // Launcher for fine location
+// Launcher for fine location
     val fineLocationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         hasFineLocation = granted
         if (!granted) {
             Log.e("AttendanceScreen", "Fine location permission denied")
-        } else {
-            // If fine granted, now request background on Android 10+
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !hasBackgroundLocation) {
             backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
         }
     }
+
+// Launcher for coarse location
+    val coarseLocationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasCoarseLocation = granted
+        if (!granted) {
+            Log.e("AttendanceScreen", "Coarse location permission denied")
+        } else if (!hasFineLocation) {
+            fineLocationLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+    }
+
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Row(
@@ -61,33 +76,41 @@ fun AttendanceScreen(
         ) {
             Button(
                 onClick = {
-                    if (!hasFineLocation) {
-                        fineLocationLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !hasBackgroundLocation) {
-                        backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                    } else {
-                        try {
-                            val geofence = GeofenceUtils.buildGeofence(
-                                id = "office",
-                                lat = 10.7294239,
-                                lng = 106.6932585,
-                                radius = 100f
-                            )
-                            val request = GeofenceUtils.buildRequest(geofence)
-                            val client = GeofenceUtils.getClient(context)
+                    when {
+                        !hasCoarseLocation -> {
+                            coarseLocationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                        }
+                        !hasFineLocation -> {
+                            fineLocationLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                        }
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !hasBackgroundLocation -> {
+                            backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                        }
+                        else -> {
+                            try {
+                                // ✅ Permissions are granted → safe to add geofence
+                                val geofence = GeofenceUtils.buildGeofence(
+                                    id = "office",
+                                    lat = 10.796069,
+                                    lng = 106.6830349,
+                                    radius = 300f
+                                )
+                                val request = GeofenceUtils.buildRequest(geofence)
+                                val client = GeofenceUtils.getClient(context)
 
-                            client.addGeofences(
-                                request,
-                                GeofenceUtils.getPendingIntent(context)
-                            )
-                                .addOnSuccessListener {
-                                    Log.d("AttendanceScreen", "Geofence added successfully")
-                                }
-                                .addOnFailureListener { e ->
-                                    Log.e("AttendanceScreen", "Failed to add geofence: ${e.message}")
-                                }
-                        } catch (se: SecurityException) {
-                            Log.e("AttendanceScreen", "Location permission missing", se)
+                                client.addGeofences(
+                                    request,
+                                    GeofenceUtils.getPendingIntent(context)
+                                )
+                                    .addOnSuccessListener {
+                                        Log.d("AttendanceScreen", "Geofence added successfully")
+                                    }
+                                    .addOnFailureListener { e ->
+                                        Log.e("AttendanceScreen", "Failed to add geofence: ${e.message}", e)
+                                    }
+                            } catch (se: SecurityException) {
+                                Log.e("AttendanceScreen", "Location permission missing", se)
+                            }
                         }
                     }
                 },
@@ -95,6 +118,7 @@ fun AttendanceScreen(
             ) {
                 Text("Enable Geofence")
             }
+
 
             OutlinedButton(
                 onClick = { viewModel.clearAll() },

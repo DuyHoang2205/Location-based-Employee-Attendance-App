@@ -16,15 +16,20 @@ object GeofenceUtils {
             .setCircularRegion(lat, lng, radius)
             .setExpirationDuration(Geofence.NEVER_EXPIRE)
             .setTransitionTypes(
-                Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_EXIT
+                Geofence.GEOFENCE_TRANSITION_ENTER or
+                        Geofence.GEOFENCE_TRANSITION_EXIT or
+                        Geofence.GEOFENCE_TRANSITION_DWELL
             )
-            .setLoiteringDelay(60_000)
+            .setLoiteringDelay(60_000) // only useful if DWELL included
             .build()
     }
 
     fun buildRequest(geofence: Geofence): GeofencingRequest {
         return GeofencingRequest.Builder()
-            .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER)
+            .setInitialTrigger(
+                GeofencingRequest.INITIAL_TRIGGER_ENTER or
+                        GeofencingRequest.INITIAL_TRIGGER_DWELL
+            )
             .addGeofence(geofence)
             .build()
     }
@@ -34,9 +39,7 @@ object GeofenceUtils {
     }
 
     fun getPendingIntent(context: Context): PendingIntent {
-        val intent = Intent(context.applicationContext, GeofenceBroadcastReceiver::class.java).apply {
-            action = "com.phuonghai.jscattendanceapp.ACTION_GEOFENCE_EVENT"
-        }
+        val intent = Intent(context.applicationContext, GeofenceBroadcastReceiver::class.java)
         return PendingIntent.getBroadcast(
             context.applicationContext,
             0,

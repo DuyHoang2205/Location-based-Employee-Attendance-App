@@ -18,32 +18,14 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
 
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     override fun onReceive(context: Context?, intent: Intent?) {
-        Log.d("GeofenceReceiver", "Broadcast received! intent=$intent")
+        Log.d("GeofenceReceiver", "Broadcast received, raw intent=$intent")
         if (context == null || intent == null) return
-
-        if (intent.action != "com.phuonghai.jscattendanceapp.ACTION_GEOFENCE_EVENT") {
-            Log.w("GeofenceReceiver", "Ignored broadcast with unexpected action: ${intent.action}")
-            return
-        }
 
         val event = GeofencingEvent.fromIntent(intent)
         if (event == null) {
-            Log.e("GeofenceReceiver", "GeofencingEvent.fromIntent returned null!")
-
-            // 🔹 fallback: fetch last known location
-            val fused = LocationServices.getFusedLocationProviderClient(context)
-            fused.lastLocation.addOnSuccessListener { loc ->
-                if (loc != null) {
-                    Log.w("GeofenceReceiver", "Fallback last known location: ${loc.latitude}, ${loc.longitude}")
-                    insertRecord(context, "Unknown transition (fallback)", loc.latitude, loc.longitude, loc.accuracy)
-                    Toast.makeText(context, "Fallback location saved", Toast.LENGTH_SHORT).show()
-                } else {
-                    Log.e("GeofenceReceiver", "No last known location available")
-                }
-            }
+            Log.w("GeofenceReceiver", "GeofencingEvent.fromIntent returned null! intent=$intent")
             return
         }
-
         if (event.hasError()) {
             Log.e("GeofenceReceiver", "Geofence error code: ${event.errorCode}")
             return
@@ -53,7 +35,7 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
         val requestId = event.triggeringGeofences?.firstOrNull()?.requestId
         val loc = event.triggeringLocation
 
-        Log.d("GeofenceReceiver", "Raw transition=$transition, reqId=$requestId, loc=$loc")
+        Log.d("GeofenceReceiver", "Parsed event: transition=$transition, reqId=$requestId, loc=$loc")
 
         when (transition) {
             Geofence.GEOFENCE_TRANSITION_ENTER -> {
