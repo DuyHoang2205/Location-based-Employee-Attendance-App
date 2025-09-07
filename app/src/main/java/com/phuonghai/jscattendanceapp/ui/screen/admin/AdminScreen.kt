@@ -52,7 +52,7 @@ fun AdminDashboardScreen(
 }
 
 @Composable
-private fun AdminActionCard(
+fun AdminActionCard(
     title: String,
     subtitle: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -76,7 +76,7 @@ private fun AdminActionCard(
 }
 
 @Composable
-private fun AdminActionMini(
+fun AdminActionMini(
     title: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
