@@ -74,17 +74,20 @@ fun LoginScreen(
             Text("Don't have an account? Sign up")
         }
 
-        // Observe login result
-        authState?.let {
-            if (it == "Login success") {
+        when (authState) {
+            is AuthState.Loading -> Text("Loading...")
+            is AuthState.Authenticated -> {
                 LaunchedEffect(Unit) {
                     navController.navigate("home") {
                         popUpTo("login") { inclusive = true }
                     }
                 }
-            } else if (it.isNotBlank()) {
-                Text(it, color = MaterialTheme.colorScheme.error)
             }
+            is AuthState.Error -> {
+                val errorMsg = (authState as AuthState.Error).message
+                Text(errorMsg, color = MaterialTheme.colorScheme.error)
+            }
+            else -> {}
         }
     }
 }

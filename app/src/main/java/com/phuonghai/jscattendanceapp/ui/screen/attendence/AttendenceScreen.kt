@@ -1,26 +1,19 @@
 package com.phuonghai.jscattendanceapp.ui.screen.attendence
 
-import android.Manifest
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
-import android.util.Log
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
 import com.phuonghai.jscattendanceapp.utils.GeofenceBroadcastReceiver
 import com.phuonghai.jscattendanceapp.utils.GeofenceService
+import kotlinx.coroutines.flow.Flow
+import java.text.SimpleDateFormat
+import java.util.*
 
 @RequiresApi(Build.VERSION_CODES.Q)
 @Composable
@@ -28,6 +21,9 @@ fun AttendanceScreen(
     viewModel: AttendanceViewModel = hiltViewModel()
 ) {
     val records by viewModel.records.collectAsState()
+    var searchText by remember { mutableStateOf("")}
+    val filters = listOf("All", "Synced", "Pending", "Flagged", "This week", "Test")
+    var selectedFilter by remember { mutableStateOf("All") }
     val context = LocalContext.current
 
     // Permission states
@@ -88,6 +84,41 @@ fun AttendanceScreen(
 
     // --- UI ---
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text("Attendance History", style = MaterialTheme.typography.titleLarge)
+
+        OutlinedTextField(
+            value = searchText,
+            onValueChange = {searchText = it},
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp)
+        )
+
+        Spacer(modifier = Modifier.height(5.dp))
+        FilterChips(
+            filters = filters,
+            selectedFilter = selectedFilter,
+            onFilterSelected = {
+                filter -> selectedFilter = filter
+            })
+
+        when (selectedFilter) {
+            "All" -> {
+                Text("Showing all records")
+            }
+
+            "Synced" -> {
+                Text("Showing synced records")
+            }
+
+            "Pending" -> {
+                Text("Showing pending records")
+            }
+
+            else -> {
+                Text("Other filter selected")
+            }
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -142,8 +173,14 @@ fun AttendanceScreen(
     }
 }
 
+//Mock up data for testing purposes
 @Composable
 fun AttendanceCard(record: AttendanceRecord) {
+    // Formatters (remember to cache with remember to avoid recreation)
+    val dateFormatter = remember {
+        SimpleDateFormat("EEE, MMM d • HH:mm", Locale.getDefault())
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -175,4 +212,36 @@ private fun stopGeofenceService(context: Context, onStopped: () -> Unit) {
     val serviceIntent = Intent(context, GeofenceService::class.java)
     context.stopService(serviceIntent)
     onStopped()
+}
+@Composable
+fun FilterChips(
+    filters: List<String>,
+    selectedFilter: String,
+    onFilterSelected: (String) -> Unit
+)
+{
+    FlowRow(modifier = Modifier.padding(4.dp)) {
+        filters.forEach { label ->
+            ChipItem(
+                text = label,
+                selected = (label == selectedFilter),
+                onClick = { onFilterSelected(label) })
+        }
+    }
+}
+
+@Composable
+fun ChipItem(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit = {}
+) {
+    FilterChip(
+        modifier = Modifier.padding(end = 4.dp),
+        onClick = onClick,
+        label = {
+            Text(text)
+        },
+        selected = selected
+    )
 }
