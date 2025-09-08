@@ -1,14 +1,13 @@
 package com.phuonghai.jscattendanceapp.utils
 
-import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import android.widget.Toast
-import androidx.annotation.RequiresPermission
-import com.google.android.gms.location.*
+import com.google.android.gms.location.Geofence
+import com.google.android.gms.location.GeofencingEvent
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
+import com.phuonghai.jscattendanceapp.data.repository.AttendanceRepository
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,70 +15,61 @@ import kotlinx.coroutines.launch
 
 class GeofenceBroadcastReceiver : BroadcastReceiver() {
 
-    @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     override fun onReceive(context: Context?, intent: Intent?) {
-        Log.d("GeofenceReceiver", "Broadcast received, raw intent=$intent")
+        Log.d("GeofenceReceiver", "Broadcast received!")
         if (context == null || intent == null) return
 
         val event = GeofencingEvent.fromIntent(intent)
-        if (event == null) {
-            Log.w("GeofenceReceiver", "GeofencingEvent.fromIntent returned null! intent=$intent")
-            return
-        }
-        if (event.hasError()) {
-            Log.e("GeofenceReceiver", "Geofence error code: ${event.errorCode}")
+        if (event?.hasError() == true) {
+            Log.e("GeofenceReceiver", "Error: ${event.errorCode}")
             return
         }
 
-        val transition = event.geofenceTransition
-        val requestId = event.triggeringGeofences?.firstOrNull()?.requestId
-        val loc = event.triggeringLocation
+        val transition = event?.geofenceTransition
+        val requestId = event?.triggeringGeofences?.firstOrNull()?.requestId
 
-        Log.d("GeofenceReceiver", "Parsed event: transition=$transition, reqId=$requestId, loc=$loc")
-
-        when (transition) {
-            Geofence.GEOFENCE_TRANSITION_ENTER -> {
-                Toast.makeText(context, "Entered geofence: $requestId", Toast.LENGTH_SHORT).show()
-                insertRecord(context, "Check-in", loc?.latitude, loc?.longitude, loc?.accuracy)
-            }
-
-            Geofence.GEOFENCE_TRANSITION_EXIT -> {
-                Toast.makeText(context, "Exited geofence: $requestId", Toast.LENGTH_SHORT).show()
-                insertRecord(context, "Check-out", loc?.latitude, loc?.longitude, loc?.accuracy)
-            }
-
-            Geofence.GEOFENCE_TRANSITION_DWELL -> {
-                Toast.makeText(context, "Dwelling in geofence: $requestId", Toast.LENGTH_SHORT).show()
-                insertRecord(context, "Still inside", loc?.latitude, loc?.longitude, loc?.accuracy)
-            }
-
-            else -> {
-                Log.w("GeofenceReceiver", "Unknown transition=$transition for geofence=$requestId")
-                insertRecord(context, "Unknown", loc?.latitude, loc?.longitude, loc?.accuracy)
-            }
-        }
-    }
-
-    private fun insertRecord(context: Context, status: String, lat: Double?, lng: Double?, acc: Float?) {
+        // Access AttendanceRepository via Hilt entrypoint
         val entryPoint = EntryPointAccessors.fromApplication(
             context.applicationContext,
             GeofenceReceiverEntryPoint::class.java
         )
         val repo = entryPoint.attendanceRepository()
 
-        CoroutineScope(Dispatchers.IO).launch {
-            repo.insertRecord(
-                AttendanceRecord(
-                    id = 0,
-                    employeeId = "EMP001",
-                    timestamp = System.currentTimeMillis(),
-                    latitude = lat ?: 0.0,
-                    longitude = lng ?: 0.0,
-                    accuracyM = acc ?: 0f,
-                    status = status,
-                    note = "Auto via geofence (fallback possible)"
-                )
-            )
+        when (transition) {
+            Geofence.GEOFENCE_TRANSITION_ENTER -> {
+                Log.d("GeofenceReceiver", "Entered geofence: $requestId")
+                CoroutineScope(Dispatchers.IO).launch {
+                    repo.insertRecord(
+                        AttendanceRecord(
+                            id = 0,
+                            employeeId = "EMP001",
+                            timestamp = System.currentTimeMillis(),
+                            latitude = event.triggeringLocation?.latitude ?: 0.0,
+                            longitude = event.triggeringLocation?.longitude ?: 0.0,
+                            accuracyM = event.triggeringLocation?.accuracy ?: 0f,
+                            status = "Check-in",
+                            note = "Auto via geofence"
+                        )
+                    )
+                }
+            }
+            Geofence.GEOFENCE_TRANSITION_EXIT -> {
+                Log.d("GeofenceReceiver", "Exited geofence: $requestId")
+                CoroutineScope(Dispatchers.IO).launch {
+                    repo.insertRecord(
+                        AttendanceRecord(
+                            id = 0,
+                            employeeId = "EMP001",
+                            timestamp = System.currentTimeMillis(),
+                            latitude = event.triggeringLocation?.latitude ?: 0.0,
+                            longitude = event.triggeringLocation?.longitude ?: 0.0,
+                            accuracyM = event.triggeringLocation?.accuracy ?: 0f,
+                            status = "Check-out",
+                            note = "Auto via geofence"
+                        )
+                    )
+                }
+            }
         }
     }
 }
