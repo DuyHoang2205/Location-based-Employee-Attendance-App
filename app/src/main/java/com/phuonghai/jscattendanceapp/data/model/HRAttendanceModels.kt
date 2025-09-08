@@ -24,7 +24,7 @@ data class TimeRange(
 data class HRAttendanceRecord(
     val dateMillis: Long,
     val employee: EmployeeRef,
-    val status: AttendanceStatus,
+    val statuS: AttendanceStatus,
     val timeRange: TimeRange = TimeRange(),
     val overtimeMinutes: Int = 0,
     val notes: String? = null

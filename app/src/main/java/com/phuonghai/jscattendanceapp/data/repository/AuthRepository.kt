@@ -9,7 +9,6 @@ import com.phuonghai.jscattendanceapp.utils.Resource
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
-
 class AuthRepository @Inject constructor(
     private val auth: FirebaseAuth,
     private val db: FirebaseFirestore
@@ -21,7 +20,6 @@ class AuthRepository @Inject constructor(
             val result = auth.createUserWithEmailAndPassword(email, password).await()
             val uid = result.user?.uid ?: return Resource.Error("No UID after signup")
 
-            // Default role = EMPLOYEE
             val user = User(
                 uid = uid,
                 email = email,
@@ -35,7 +33,6 @@ class AuthRepository @Inject constructor(
         }
     }
 
-    /** Returns the user's role (ADMIN/EMPLOYEE/HR) on success */
     suspend fun login(email: String, password: String): Resource<UserRole> {
         return try {
             val result = auth.signInWithEmailAndPassword(email, password).await()
@@ -52,5 +49,29 @@ class AuthRepository @Inject constructor(
         }
     }
 
+    suspend fun getCurrentUser(): Resource<User> {
+        val firebaseUser = auth.currentUser
+        if (firebaseUser == null) return Resource.Error("No user logged in")
+        return getUserData(firebaseUser.uid)
+    }
+
+    private suspend fun getUserData(uid: String): Resource<User> {
+        return try {
+            val snap = usersCol.document(uid).get().await()
+            if (!snap.exists()) return Resource.Error("User profile not found")
+
+            val user = snap.toObject(User::class.java)
+                ?: return Resource.Error("Failed to parse user data")
+            Resource.Success(user)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Failed to load user data", e)
+        }
+    }
+
     fun logout() = auth.signOut()
+
+    /** 🔑 Simple helper to get logged-in UID */
+    fun getCurrentUserId(): String? {
+        return auth.currentUser?.uid
+    }
 }

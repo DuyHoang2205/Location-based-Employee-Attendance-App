@@ -1,14 +1,28 @@
 package com.phuonghai.jscattendanceapp.ui.screen.attendence
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
+import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import com.phuonghai.jscattendanceapp.utils.GeofenceBroadcastReceiver
 import com.phuonghai.jscattendanceapp.utils.GeofenceService
 import kotlinx.coroutines.flow.Flow
@@ -98,7 +112,7 @@ fun AttendanceScreen(
             filters = filters,
             selectedFilter = selectedFilter,
             onFilterSelected = {
-                filter -> selectedFilter = filter
+                    filter -> selectedFilter = filter
             })
 
         when (selectedFilter) {
@@ -180,6 +194,37 @@ fun AttendanceCard(record: AttendanceRecord) {
     val dateFormatter = remember {
         SimpleDateFormat("EEE, MMM d • HH:mm", Locale.getDefault())
     }
+    val auth = FirebaseAuth.getInstance()
+    val firestore = FirebaseFirestore.getInstance()
+
+    var username by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var role by remember { mutableStateOf<UserRole?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var uid by remember { mutableStateOf("") }
+
+    // Load user info from Firebase
+    LaunchedEffect(Unit) {
+        val currentUser = auth.currentUser
+        if (currentUser != null) {
+            email = currentUser.email ?: ""
+
+            firestore.collection("users")
+                .document(currentUser.uid)
+                .get()
+                .addOnSuccessListener { doc ->
+                    username = doc.getString("name") ?: ""
+                    uid = doc.getString("uid") ?: ""
+                    role = doc.getString("role")?.let { UserRole.valueOf(it) }
+                    loading = false
+                }
+                .addOnFailureListener {
+                    loading = false
+                }
+        } else {
+            loading = false
+        }
+    }
 
     Card(
         modifier = Modifier
@@ -188,11 +233,13 @@ fun AttendanceCard(record: AttendanceRecord) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
+            Text("Name: $username", style = MaterialTheme.typography.bodyMedium)
+            Text("Email: $email", style = MaterialTheme.typography.bodyMedium)
+            Text("Employee ID: ${record.employeeId}", style = MaterialTheme.typography.bodyMedium)
+
             Text("Status: ${record.status}")
             val formatter = java.text.DateFormat.getTimeInstance()
             Text("Time: ${formatter.format(record.timestamp)}")
-            Text("Lat: %.5f, Lng: %.5f".format(record.latitude, record.longitude))
-            Text("Accuracy: ±${record.accuracyM} m")
         }
     }
 }

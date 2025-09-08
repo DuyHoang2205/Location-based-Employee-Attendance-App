@@ -23,5 +23,11 @@ class Converters {
     fun fromStatus(value: Status): String = value.name
 
     @TypeConverter
-    fun toStatus(value: String): Status = Status.valueOf(value)
+    fun toStatus(value: String): Status {
+        return try {
+            Status.valueOf(value)
+        } catch (e: IllegalArgumentException) {
+            Status.CHECK_IN // or whatever default you want
+        }
+    }
 }

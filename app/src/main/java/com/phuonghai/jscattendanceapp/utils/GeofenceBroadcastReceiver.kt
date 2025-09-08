@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 class GeofenceBroadcastReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context?, intent: Intent?) {
+
         Log.d("GeofenceReceiver", "📩 onReceive called")
 
         if (context == null || intent == null) {
@@ -23,7 +24,7 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
             return
         }
 
-        // 🔎 Dump all extras for debugging
+        // Dump all extras for debugging
         val extras = intent.extras
         if (extras != null) {
             for (key in extras.keySet()) {
@@ -33,7 +34,6 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
             Log.d("GeofenceReceiver", "   (no extras in intent)")
         }
 
-        // Try to parse as GeofencingEvent
         val event = GeofencingEvent.fromIntent(intent)
         if (event == null) {
             Log.e("GeofenceReceiver", "❌ GeofencingEvent was null")
@@ -47,21 +47,25 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
         val transition = event.geofenceTransition
         val requestId = event.triggeringGeofences?.firstOrNull()?.requestId
 
-        // Access AttendanceRepository via Hilt entrypoint
+        // Access repositories via Hilt
         val entryPoint = EntryPointAccessors.fromApplication(
             context.applicationContext,
             GeofenceReceiverEntryPoint::class.java
         )
-        val repo = entryPoint.attendanceRepository()
+        val attendanceRepo = entryPoint.attendanceRepository()
+        val authRepo = entryPoint.authRepository()
+
+        // ✅ Get current userId from FirebaseAuth
+        val employeeId = authRepo.getCurrentUserId() ?: "UNKNOWN"
 
         when (transition) {
             Geofence.GEOFENCE_TRANSITION_ENTER -> {
                 Log.d("GeofenceReceiver", "🚶 Entered geofence: $requestId")
                 CoroutineScope(Dispatchers.IO).launch {
-                    repo.insertRecord(
+                    attendanceRepo.insertRecord(
                         AttendanceRecord(
                             id = 0,
-                            employeeId = "EMP001", // later: replace with dynamic ID
+                            employeeId = employeeId,
                             timestamp = System.currentTimeMillis(),
                             latitude = event.triggeringLocation?.latitude ?: 0.0,
                             longitude = event.triggeringLocation?.longitude ?: 0.0,
@@ -75,10 +79,10 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
             Geofence.GEOFENCE_TRANSITION_EXIT -> {
                 Log.d("GeofenceReceiver", "🏃 Exited geofence: $requestId")
                 CoroutineScope(Dispatchers.IO).launch {
-                    repo.insertRecord(
+                    attendanceRepo.insertRecord(
                         AttendanceRecord(
                             id = 0,
-                            employeeId = "EMP001",
+                            employeeId = employeeId,
                             timestamp = System.currentTimeMillis(),
                             latitude = event.triggeringLocation?.latitude ?: 0.0,
                             longitude = event.triggeringLocation?.longitude ?: 0.0,

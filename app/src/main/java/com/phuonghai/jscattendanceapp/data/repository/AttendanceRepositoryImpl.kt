@@ -11,6 +11,7 @@ class AttendanceRepositoryImpl @Inject constructor(
     private val dao: AttendanceDao
 ) : AttendanceRepository {
 
+
     override suspend fun insertRecord(record: AttendanceRecord) {
         dao.insertRecord(
             AttendanceEntity(
