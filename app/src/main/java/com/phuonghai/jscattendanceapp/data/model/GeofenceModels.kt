@@ -2,7 +2,6 @@ package com.phuonghai.jscattendanceapp.data.model
 
 import kotlin.math.*
 
-/** Simple LatLng usable in pure Kotlin (no Android dependency). */
 data class LatLng(val lat: Double, val lng: Double) {
     init {
         require(abs(lat) <= 90) { "Latitude must be between -90..90" }
@@ -10,14 +9,13 @@ data class LatLng(val lat: Double, val lng: Double) {
     }
 }
 
-/** Single circular geofence (office/site). HR reads, Admin updates. */
 data class GeofenceArea(
     val id: String = "default",
     val name: String = "Office",
     val center: LatLng,
     val radiusMeters: Float = 100f,
     val active: Boolean = true,
-    val updatedBy: String? = null,              // uid/email of last updater
+    val updatedBy: String? = null,
     val updatedAt: Long = System.currentTimeMillis()
 )
 

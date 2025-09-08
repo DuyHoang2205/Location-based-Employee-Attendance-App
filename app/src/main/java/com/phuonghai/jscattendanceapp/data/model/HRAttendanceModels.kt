@@ -55,7 +55,6 @@ data class HRDailyReport(
     val summary: HRReportSummary
 )
 
-/* ---------- Helpers ---------- */
 
 /** Compute a summary from rows (useful when you only build rows and want the footer). */
 fun List<HRAttendanceRow>.summary(): HRReportSummary {
