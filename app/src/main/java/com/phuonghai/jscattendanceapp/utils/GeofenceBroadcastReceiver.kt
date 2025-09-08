@@ -7,6 +7,7 @@ import android.util.Log
 import com.google.android.gms.location.Geofence
 import com.google.android.gms.location.GeofencingEvent
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
+import com.phuonghai.jscattendanceapp.data.model.Status
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -65,7 +66,7 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
                             latitude = event.triggeringLocation?.latitude ?: 0.0,
                             longitude = event.triggeringLocation?.longitude ?: 0.0,
                             accuracyM = event.triggeringLocation?.accuracy ?: 0f,
-                            status = "Check-in",
+                            status = Status.CHECK_IN,
                             note = "Auto via geofence"
                         )
                     )
@@ -82,7 +83,7 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
                             latitude = event.triggeringLocation?.latitude ?: 0.0,
                             longitude = event.triggeringLocation?.longitude ?: 0.0,
                             accuracyM = event.triggeringLocation?.accuracy ?: 0f,
-                            status = "Check-out",
+                            status = Status.CHECK_OUT,
                             note = "Auto via geofence"
                         )
                     )

@@ -12,13 +12,14 @@ import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import com.google.android.gms.location.*
 import com.phuonghai.jscattendanceapp.R
+import com.phuonghai.jscattendanceapp.data.model.GeofenceModel
 
 class GeofenceService : Service() {
+
 
     companion object {
         const val CHANNEL_ID = "GeofenceChannel"
         const val NOTIFICATION_ID = 1001
-        const val GEOFENCE_ID = "office"
     }
 
     private lateinit var fusedClient: FusedLocationProviderClient
@@ -68,12 +69,16 @@ class GeofenceService : Service() {
     }
 
     private fun registerGeofence() {
+        val geofenceData = GeofenceModel()
+
         val geofence = GeofenceUtils.buildGeofence(
-            id = GEOFENCE_ID,
-            lat = 10.7777626,  // 🔧 replace with your actual center latitude
-            lng = 106.6253329, // 🔧 replace with your actual center longitude
-            radius = 100f      // 🔧 meters
+            geofenceData.GEOFENCE_ID,
+            geofenceData.lat,
+            geofenceData.lng,
+            geofenceData.radius
         )
+
+
 
         val request = GeofenceUtils.buildRequest(geofence)
         val client = GeofenceUtils.getClient(this)
