@@ -18,22 +18,23 @@ class GeofenceService : Service() {
     companion object {
         const val CHANNEL_ID = "GeofenceChannel"
         const val NOTIFICATION_ID = 1001
+        const val GEOFENCE_ID = "office"
     }
 
-    private var fusedClient: FusedLocationProviderClient? = null
-    private var locationCallback: LocationCallback? = null
-    private var geofencingClient: GeofencingClient? = null
+    private lateinit var fusedClient: FusedLocationProviderClient
+    private lateinit var locationCallback: LocationCallback
 
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     override fun onCreate() {
         super.onCreate()
 
-        // ✅ Foreground service permission check (Android 14+)
+        logPermissionState()
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             if (checkSelfPermission(Manifest.permission.FOREGROUND_SERVICE_LOCATION)
                 != PackageManager.PERMISSION_GRANTED
             ) {
-                Log.e("GeofenceService", "Missing FOREGROUND_SERVICE_LOCATION permission!")
+                Log.e("GeofenceService", "❌ Missing FOREGROUND_SERVICE_LOCATION permission!")
                 stopSelf()
                 return
             }
@@ -42,18 +43,15 @@ class GeofenceService : Service() {
         createNotificationChannel()
         startForeground(NOTIFICATION_ID, buildNotification("Geofence monitoring active"))
 
-        // Init clients
         fusedClient = LocationServices.getFusedLocationProviderClient(this)
-        geofencingClient = LocationServices.getGeofencingClient(this)
 
-        // 🔹 Register geofence
-        registerGeofence()
-
-        // 🔹 Start continuous location updates (keeps GPS alive)
         val request = LocationRequest.Builder(
             Priority.PRIORITY_HIGH_ACCURACY,
-            10_000L // every 10s
-        ).setMinUpdateIntervalMillis(5_000L).build()
+            10_000L
+        )
+            .setMinUpdateIntervalMillis(5_000L)
+            .setWaitForAccurateLocation(false)
+            .build()
 
         locationCallback = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
@@ -63,8 +61,31 @@ class GeofenceService : Service() {
                 }
             }
         }
+        fusedClient.requestLocationUpdates(request, locationCallback, Looper.getMainLooper())
 
-        fusedClient?.requestLocationUpdates(request, locationCallback!!, Looper.getMainLooper())
+        // ✅ Register geofence here
+        registerGeofence()
+    }
+
+    private fun registerGeofence() {
+        val geofence = GeofenceUtils.buildGeofence(
+            id = GEOFENCE_ID,
+            lat = 10.7777626,  // 🔧 replace with your actual center latitude
+            lng = 106.6253329, // 🔧 replace with your actual center longitude
+            radius = 100f      // 🔧 meters
+        )
+
+        val request = GeofenceUtils.buildRequest(geofence)
+        val client = GeofenceUtils.getClient(this)
+        val pendingIntent = GeofenceUtils.getPendingIntent(this)
+
+        client.addGeofences(request, pendingIntent)
+            .addOnSuccessListener {
+                Log.d("GeofenceService", "✅ addGeofences succeeded")
+            }
+            .addOnFailureListener { e ->
+                Log.e("GeofenceService", "❌ addGeofences failed", e)
+            }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -78,46 +99,19 @@ class GeofenceService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-        // Stop location updates
-        locationCallback?.let { fusedClient?.removeLocationUpdates(it) }
-        locationCallback = null
-        fusedClient = null
+        fusedClient.removeLocationUpdates(locationCallback)
 
-        // Remove geofences when service stops
-        geofencingClient?.removeGeofences(GeofenceUtils.getPendingIntent(this))
-            ?.addOnSuccessListener {
+        // ✅ Remove geofence when stopping
+        GeofenceUtils.getClient(this).removeGeofences(GeofenceUtils.getPendingIntent(this))
+            .addOnSuccessListener {
                 Log.d("GeofenceService", "✅ Geofence removed on service stop")
             }
-            ?.addOnFailureListener { e ->
-                Log.e("GeofenceService", "❌ Failed to remove geofence: ${e.message}", e)
+            .addOnFailureListener { e ->
+                Log.e("GeofenceService", "❌ Failed to remove geofence", e)
             }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
-
-    // --- Helpers ---
-    private fun registerGeofence() {
-        try {
-            val geofence = GeofenceUtils.buildGeofence(
-                id = "office",
-                lat = 10.777619,
-                lng = 106.6228915,
-                radius = 600f
-            )
-            val request = GeofenceUtils.buildRequest(geofence)
-
-            geofencingClient?.addGeofences(request, GeofenceUtils.getPendingIntent(this))
-                ?.addOnSuccessListener {
-                    Log.d("GeofenceService", "✅ Geofence registered from Service")
-                }
-                ?.addOnFailureListener { e ->
-                    Log.e("GeofenceService", "❌ Geofence registration failed: ${e.message}", e)
-                }
-        } catch (se: SecurityException) {
-            Log.e("GeofenceService", "Missing location permission", se)
-            stopSelf()
-        }
-    }
 
     private fun buildNotification(content: String): Notification {
         return NotificationCompat.Builder(this, CHANNEL_ID)
@@ -137,6 +131,23 @@ class GeofenceService : Service() {
             )
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun logPermissionState() {
+        val perms = listOf(
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_BACKGROUND_LOCATION,
+            Manifest.permission.FOREGROUND_SERVICE,
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            perms.plus(Manifest.permission.FOREGROUND_SERVICE_LOCATION)
+        }
+
+        for (perm in perms) {
+            val granted = checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED
+            Log.d("GeofenceService", "Permission $perm = ${if (granted) "GRANTED" else "DENIED"}")
         }
     }
 }

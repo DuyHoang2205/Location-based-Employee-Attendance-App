@@ -7,7 +7,6 @@ import android.util.Log
 import com.google.android.gms.location.Geofence
 import com.google.android.gms.location.GeofencingEvent
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
-import com.phuonghai.jscattendanceapp.data.repository.AttendanceRepository
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,17 +15,36 @@ import kotlinx.coroutines.launch
 class GeofenceBroadcastReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context?, intent: Intent?) {
-        Log.d("GeofenceReceiver", "Broadcast received!")
-        if (context == null || intent == null) return
+        Log.d("GeofenceReceiver", "📩 onReceive called")
 
-        val event = GeofencingEvent.fromIntent(intent)
-        if (event?.hasError() == true) {
-            Log.e("GeofenceReceiver", "Error: ${event.errorCode}")
+        if (context == null || intent == null) {
+            Log.e("GeofenceReceiver", "❌ Context or Intent was null")
             return
         }
 
-        val transition = event?.geofenceTransition
-        val requestId = event?.triggeringGeofences?.firstOrNull()?.requestId
+        // 🔎 Dump all extras for debugging
+        val extras = intent.extras
+        if (extras != null) {
+            for (key in extras.keySet()) {
+                Log.d("GeofenceReceiver", "   extra[$key] = ${extras.get(key)}")
+            }
+        } else {
+            Log.d("GeofenceReceiver", "   (no extras in intent)")
+        }
+
+        // Try to parse as GeofencingEvent
+        val event = GeofencingEvent.fromIntent(intent)
+        if (event == null) {
+            Log.e("GeofenceReceiver", "❌ GeofencingEvent was null")
+            return
+        }
+        if (event.hasError()) {
+            Log.e("GeofenceReceiver", "❌ Geofence error: ${event.errorCode}")
+            return
+        }
+
+        val transition = event.geofenceTransition
+        val requestId = event.triggeringGeofences?.firstOrNull()?.requestId
 
         // Access AttendanceRepository via Hilt entrypoint
         val entryPoint = EntryPointAccessors.fromApplication(
@@ -37,12 +55,12 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
 
         when (transition) {
             Geofence.GEOFENCE_TRANSITION_ENTER -> {
-                Log.d("GeofenceReceiver", "Entered geofence: $requestId")
+                Log.d("GeofenceReceiver", "🚶 Entered geofence: $requestId")
                 CoroutineScope(Dispatchers.IO).launch {
                     repo.insertRecord(
                         AttendanceRecord(
                             id = 0,
-                            employeeId = "EMP001",
+                            employeeId = "EMP001", // later: replace with dynamic ID
                             timestamp = System.currentTimeMillis(),
                             latitude = event.triggeringLocation?.latitude ?: 0.0,
                             longitude = event.triggeringLocation?.longitude ?: 0.0,
@@ -54,7 +72,7 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
                 }
             }
             Geofence.GEOFENCE_TRANSITION_EXIT -> {
-                Log.d("GeofenceReceiver", "Exited geofence: $requestId")
+                Log.d("GeofenceReceiver", "🏃 Exited geofence: $requestId")
                 CoroutineScope(Dispatchers.IO).launch {
                     repo.insertRecord(
                         AttendanceRecord(
@@ -69,6 +87,9 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
                         )
                     )
                 }
+            }
+            else -> {
+                Log.d("GeofenceReceiver", "⚠️ Unknown geofence transition: $transition for $requestId")
             }
         }
     }

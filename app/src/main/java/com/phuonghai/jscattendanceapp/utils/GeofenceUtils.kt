@@ -23,7 +23,10 @@ object GeofenceUtils {
 
     fun buildRequest(geofence: Geofence): GeofencingRequest {
         return GeofencingRequest.Builder()
-            .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER)
+            .setInitialTrigger(
+                GeofencingRequest.INITIAL_TRIGGER_ENTER or
+                        GeofencingRequest.INITIAL_TRIGGER_DWELL
+            )
             .addGeofence(geofence)
             .build()
     }
@@ -34,7 +37,9 @@ object GeofenceUtils {
 
     fun getPendingIntent(context: Context): PendingIntent {
         val intent = Intent(context, GeofenceBroadcastReceiver::class.java).apply {
-            // 🔑 Make it explicit so MIUI/Xiaomi cannot drop it
+            // 🔑 Explicit action expected by Google Play Services
+            action = "com.google.android.gms.location.GeofenceTransition"
+            // 🔑 Explicit package for MIUI/other OEMs
             `package` = context.packageName
         }
         return PendingIntent.getBroadcast(
