@@ -1,135 +1,118 @@
 package com.phuonghai.jscattendanceapp.ui.screen.dashboard
 
-import androidx.compose.foundation.clickable
+import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.phuonghai.jscattendanceapp.data.model.AttendanceSummary
 import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.util.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
+    viewModel: DashboardViewModel = hiltViewModel(),
     onViewReport: () -> Unit,
-    onGenerateReport: () -> Unit,
-    vm: DashboardViewModel = viewModel()
+    onGenerateReport: () -> Unit
 ) {
-    val state by vm.uiState
-    var showPicker by remember { mutableStateOf(false) }
-
-    // Date picker dialog
-    if (showPicker) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = state.summary?.dateMillis ?: System.currentTimeMillis()
-        )
-        DatePickerDialog(
-            onDismissRequest = { showPicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    val picked = pickerState.selectedDateMillis
-                    if (picked != null) vm.onDateSelected(picked)
-                    showPicker = false
-                }) { Text("OK") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPicker = false }) { Text("Cancel") }
-            }
-        ) {
-            DatePicker(state = pickerState)
-        }
-    }
+    val state by viewModel.uiState
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "Dashboard",
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(bottom = 12.dp)
+        Text("Employee Dashboard", style = MaterialTheme.typography.headlineSmall)
+
+        // Date Picker
+        DatePickerRow(
+            selectedDate = state.summary?.dateMillis ?: System.currentTimeMillis(),
+            onDateSelected = { millis -> viewModel.onDateSelected(millis) }
         )
 
-        AttendanceSummaryCard(
-            loading = state.loading,
-            summary = state.summary,
-            onDateClick = { showPicker = true },
-            onView = onViewReport,
-            onGenerate = onGenerateReport
-        )
+        when {
+            state.isLoading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+            state.error != null -> {
+                Text(
+                    text = state.error ?: "Unknown error",
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+            state.summary != null -> {
+                AttendanceSummaryCard(
+                    summary = state.summary!!,
+                    onViewReport = onViewReport,
+                    onGenerateReport = onGenerateReport
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun AttendanceSummaryCard(
-    loading: Boolean,
-    summary: AttendanceSummary?,
-    onDateClick: () -> Unit,
-    onView: () -> Unit,
-    onGenerate: () -> Unit
+fun DatePickerRow(
+    selectedDate: Long,
+    onDateSelected: (Long) -> Unit
 ) {
-    val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-    val dateText = summary?.let { sdf.format(Date(it.dateMillis)) } ?: ""
+    val context = LocalContext.current
+    val calendar = Calendar.getInstance().apply { timeInMillis = selectedDate }
+    val dateFormatter = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
 
+    OutlinedButton(onClick = {
+        DatePickerDialog(
+            context,
+            { _, year, month, dayOfMonth ->
+                val cal = Calendar.getInstance().apply {
+                    set(year, month, dayOfMonth, 0, 0, 0)
+                }
+                onDateSelected(cal.timeInMillis)
+            },
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH)
+        ).show()
+    }) {
+        Text(text = dateFormatter.format(Date(selectedDate)))
+    }
+}
+
+@Composable
+fun AttendanceSummaryCard(
+    summary: AttendanceSummary,
+    onViewReport: () -> Unit,
+    onGenerateReport: () -> Unit
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        elevation = CardDefaults.cardElevation(4.dp)
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Attendance Summary", style = MaterialTheme.typography.titleMedium)
+            Text("Present: ${summary.presentRate}%")
+            Text("Absent: ${summary.absentRate}%")
+            Text("Late: ${summary.lateRate}%")
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Attendance Reports", style = MaterialTheme.typography.titleLarge)
-
-                // Clickable date
-                Text(
-                    text = dateText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier
-                        .clickable(onClick = onDateClick)
-                        .padding(4.dp)
-                )
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            when {
-                loading -> {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(12.dp))
-                    Text("Loading…", style = MaterialTheme.typography.bodyMedium)
+                OutlinedButton(onClick = onViewReport) {
+                    Text("View Report")
                 }
-                summary != null -> {
-                    Text("Present rate: ${summary.presentRate}%", style = MaterialTheme.typography.bodyMedium)
-                    Text("Absent: ${summary.absentRate}%", style = MaterialTheme.typography.bodyMedium)
-                    Text("Late: ${summary.lateRate}%", style = MaterialTheme.typography.bodyMedium)
-
-                    Spacer(Modifier.height(20.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally)
-                    ) {
-                        TextButton(onClick = onView) { Text("View") }
-                        TextButton(onClick = onGenerate) { Text("Generate Report") }
-                    }
-                }
-                else -> {
-                    Text("No data", style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = onGenerateReport) {
+                    Text("Generate Report")
                 }
             }
         }

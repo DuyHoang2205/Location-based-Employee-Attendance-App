@@ -1,5 +1,7 @@
 package com.phuonghai.jscattendanceapp.ui.navigation
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
@@ -35,6 +37,7 @@ import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
 import kotlinx.coroutines.launch
 import androidx.compose.material3.Text as M3Text
 
+@RequiresApi(Build.VERSION_CODES.Q)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppScaffold(
@@ -115,7 +118,7 @@ fun AppScaffold(
                 composable(AppScreen.Settings.route) { SettingScreen() }
 
                 // HR routes
-                composable(AppScreen.HRDashboard.route) { HRDashboardContent() }
+                //composable(AppScreen.HRDashboard.route) { HRDashboardContent() }
                 composable(AppScreen.Reports.route) { AttendanceReportScreen() } // <— show your report screen
 
                 // Admin / shared with HR
@@ -125,7 +128,7 @@ fun AppScaffold(
                     HRDashboardScreen(
                         onViewReport = { navController.navigate(AppScreen.Reports.route) },
                         onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) },
-                        onGenerateReport = {  navController.navigate (AppScreen.Reports.route) }
+                       // onGenerateReport = {  navController.navigate (AppScreen.Reports.route) }
                     )
                 }
 

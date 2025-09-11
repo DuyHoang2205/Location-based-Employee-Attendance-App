@@ -3,18 +3,15 @@ package com.phuonghai.jscattendanceapp.ui.screen.dashboard
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.phuonghai.jscattendanceapp.data.repository.HRReportRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-data class DashboardUiState(
-    val loading: Boolean = true,
-    val summary: AttendanceSummary? = null,
-    val error: String? = null
-)
-
-class DashboardViewModel(
-    private val repo: AttendanceRepository = FakeAttendanceRepository()
+@HiltViewModel
+class DashboardViewModel @Inject constructor(
+    private val repo: HRReportRepository
 ) : ViewModel() {
-
     var uiState = mutableStateOf(DashboardUiState())
         private set
 
@@ -28,13 +25,16 @@ class DashboardViewModel(
     }
 
     private fun load(dateMillis: Long) {
-        uiState.value = DashboardUiState(loading = true)
+        uiState.value = DashboardUiState(isLoading = true)
         viewModelScope.launch {
             try {
-                val s = repo.fetchSummary(dateMillis)
-                uiState.value = DashboardUiState(loading = false, summary = s)
+                val summary = repo.loadSummary(dateMillis) // ✅ use HRReportRepository
+                uiState.value = DashboardUiState(isLoading = false, summary = summary)
             } catch (t: Throwable) {
-                uiState.value = DashboardUiState(loading = false, error = t.message ?: "Error")
+                uiState.value = DashboardUiState(
+                    isLoading = false,
+                    error = t.message ?: "Error loading summary"
+                )
             }
         }
     }

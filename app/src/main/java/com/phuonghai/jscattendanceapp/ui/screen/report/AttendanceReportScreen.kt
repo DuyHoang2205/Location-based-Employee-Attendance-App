@@ -1,5 +1,6 @@
 package com.phuonghai.jscattendanceapp.ui.screen.report
 
+import android.app.DatePickerDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,109 +14,100 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AttendanceReportScreen(
-    vm: AttendanceReportViewModel = viewModel()
+    vm: AttendanceReportViewModel = hiltViewModel()
 ) {
     val state by vm.uiState
     var showPicker by remember { mutableStateOf(false) }
     val sdf = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
 
+    // Date picker
     if (showPicker) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = vm.selectedDateMillis.value
-        )
+        val calendar = Calendar.getInstance().apply { timeInMillis = vm.selectedDateMillis.value }
         DatePickerDialog(
-            onDismissRequest = { showPicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let { vm.onPickDate(it) }
-                    showPicker = false
-                }) { Text("OK") }
+            LocalContext.current,
+            { _, year, month, dayOfMonth ->
+                val cal = Calendar.getInstance().apply { set(year, month, dayOfMonth, 0, 0, 0) }
+                vm.onPickDate(cal.timeInMillis)
+                showPicker = false
             },
-            dismissButton = { TextButton(onClick = { showPicker = false }) { Text("Cancel") } }
-        ) { DatePicker(state = pickerState) }
-    }
-
-    // Always have content to show: if there's no real report, use a static demo report.
-    val reportToShow = state.report ?: remember(vm.selectedDateMillis.value) {
-        demoReportFor(vm.selectedDateMillis.value)
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH)
+        ).show()
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Attendance Reports", style = MaterialTheme.typography.headlineSmall)
-        Spacer(Modifier.height(12.dp))
+        Text("HR Attendance Report", style = MaterialTheme.typography.headlineSmall)
 
-        Card(
-            modifier = Modifier.fillMaxSize(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { showPicker = true },
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(Modifier.padding(16.dp)) {
+            Text(sdf.format(Date(vm.selectedDateMillis.value)))
+            TextButton(onClick = { showPicker = true }) { Text("Change Date") }
+        }
 
-                Text("Date", style = MaterialTheme.typography.titleMedium)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { showPicker = true }
-                        .padding(top = 6.dp, bottom = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        sdf.format(Date(vm.selectedDateMillis.value)),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    AssistChip(onClick = { showPicker = true }, label = { Text("Change") })
-                }
+        if (state.loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
-                if (state.loading) {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(8.dp))
-                }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(state.records, key = { it.docId ?: it.localId.toString() }) { record ->
+                EmployeeAttendanceRow(record)
+            }
 
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f, fill = true),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(reportToShow.employees, key = { it.id }) { emp ->
-                        EmployeeRow(emp)
-                    }
-                    item {
-                        SummaryBlock(
-                            summary = reportToShow.summary,
-                            onGenerate = { /* TODO hook export later */ }
-                        )
-                        Spacer(Modifier.height(8.dp))
-                    }
-                }
+            item {
+                AttendanceSummaryBlock(state.records)
             }
         }
     }
 }
 
 @Composable
-private fun EmployeeRow(emp: EmployeeAttendance) {
+fun EmployeeAttendanceRow(record: AttendanceRecord) {
+    var name by remember { mutableStateOf(record.name ?: "Loading...") }
+
+    // Fetch employee name from Firestore if null
+    LaunchedEffect(record.employeeId) {
+        if (record.name.isNullOrEmpty()) {
+            try {
+                val userDoc = FirebaseFirestore.getInstance()
+                    .collection("users")
+                    .document(record.employeeId)
+                    .get()
+                    .await()
+                name = userDoc.getString("name") ?: "Unknown"
+            } catch (_: Exception) {
+                name = "Unknown"
+            }
+        }
+    }
+
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -129,72 +121,32 @@ private fun EmployeeRow(emp: EmployeeAttendance) {
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(
-                    text = "Name: ${emp.name}",
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = "Present: ${emp.presentPercent}% | Absent: ${emp.absentPercent}% | Late: ${emp.latePercent}% | Overtime: ${emp.overtimeHours} hours",
-                    style = MaterialTheme.typography.bodySmall
-                )
+                Text("Name: $name", style = MaterialTheme.typography.titleSmall)
+                Text("Status: ${record.status.name}", style = MaterialTheme.typography.bodySmall)
+                record.note?.let { Text("Note: $it", style = MaterialTheme.typography.bodySmall) }
             }
         }
     }
 }
 
 @Composable
-private fun SummaryBlock(
-    summary: ReportSummary,
-    onGenerate: () -> Unit
-) {
+fun AttendanceSummaryBlock(records: List<AttendanceRecord>) {
+    val total = records.size.takeIf { it > 0 } ?: 1
+    val present = (records.count { it.status.name == "CHECK_IN" } * 100) / total
+    val absent = (records.count { it.status.name == "CHECK_OUT" } * 100) / total
+    val late = (records.count { it.note?.contains("late", true) == true } * 100) / total
+
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-        tonalElevation = 0.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(12.dp)) {
-            Text("Summary:", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(6.dp))
-            Text("Total employees: ${summary.totalEmployees}", style = MaterialTheme.typography.bodySmall)
-            Text("Present: ${summary.presentAvg}%", style = MaterialTheme.typography.bodySmall)
-            Text("Absent: ${summary.absentAvg}%", style = MaterialTheme.typography.bodySmall)
-            Text("Late: ${summary.lateAvg}%", style = MaterialTheme.typography.bodySmall)
-            Text("Overtime: ${summary.overtimeTotalHours} hours", style = MaterialTheme.typography.bodySmall)
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                TextButton(onClick = onGenerate) { Text("Generate Report") }
-            }
+            Text("Summary", style = MaterialTheme.typography.titleMedium)
+            Text("Total: $total")
+            Text("Present: $present%")
+            Text("Absent: $absent%")
+            Text("Late: $late%")
         }
     }
-}
-
-
-private fun demoReportFor(dateMillis: Long): AttendanceDailyReport {
-
-    val entries = listOf(
-        EmployeeAttendance(1, "Yuumi", 91, 1, 1, 2),
-        EmployeeAttendance(2, "Yuumi", 91, 1, 1, 2),
-        EmployeeAttendance(3, "Yuumi", 91, 1, 1, 2),
-        EmployeeAttendance(4, "Yuumi", 91, 1, 1, 2),
-        EmployeeAttendance(5, "Yuumi", 91, 1, 1, 2),
-        EmployeeAttendance(6, "Yuumi", 91, 1, 1, 2)
-    )
-    val summary = ReportSummary(
-        totalEmployees = entries.size,
-        presentAvg = 91,
-        absentAvg = 1,
-        lateAvg = 1,
-        overtimeTotalHours = entries.sumOf { it.overtimeHours }
-    )
-    return AttendanceDailyReport(
-        dateMillis = dateMillis,
-        employees = entries,
-        summary = summary
-    )
 }

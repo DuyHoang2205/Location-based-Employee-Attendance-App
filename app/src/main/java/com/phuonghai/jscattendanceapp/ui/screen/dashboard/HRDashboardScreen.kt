@@ -1,178 +1,102 @@
-
 package com.phuonghai.jscattendanceapp.ui.screen.dashboard
 
+import android.app.DatePickerDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Assessment
-import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.phuonghai.jscattendanceapp.ui.screen.dashboard.DashboardViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HRDashboardScreen(
-    onViewReport: () -> Unit,
-    onManageGeofence: () -> Unit,
-    onGenerateReport: () -> Unit = {},
-    vm: DashboardViewModel = viewModel()
+    vm: HRDashboardViewModel = hiltViewModel(),
+    onViewReport: (Long) -> Unit = {},
+    onManageGeofence: () -> Unit = {},
+    onGenerateReport: (Long) -> Unit = {}
 ) {
-    val state by vm.uiState
+    val state = vm.uiState.value
     var showPicker by remember { mutableStateOf(false) }
 
-    // Date picker
+    // --- Date Picker Dialog ---
     if (showPicker) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = state.summary?.dateMillis ?: System.currentTimeMillis()
-        )
+        val pickerState = remember { mutableStateOf(state.summary?.dateMillis ?: System.currentTimeMillis()) }
+        val calendar = Calendar.getInstance().apply { timeInMillis = pickerState.value }
+
         DatePickerDialog(
-            onDismissRequest = { showPicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    val picked = pickerState.selectedDateMillis
-                    if (picked != null) vm.onDateSelected(picked)
-                    showPicker = false
-                }) { Text("OK") }
+            LocalContext.current,
+            { _, year, month, dayOfMonth ->
+                val cal = Calendar.getInstance().apply {
+                    set(year, month, dayOfMonth, 0, 0, 0)
+                }
+                vm.onDateSelected(cal.timeInMillis)
+                showPicker = false
             },
-            dismissButton = { TextButton(onClick = { showPicker = false }) { Text("Cancel") } }
-        ) { DatePicker(state = pickerState) }
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH)
+        ).show()
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
+        Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "HR Dashboard",
-            style = MaterialTheme.typography.headlineSmall,
-        )
+        Text("HR Dashboard", style = MaterialTheme.typography.headlineSmall)
 
-        // Attendance summary (same spirit as your admin dashboard)
+        // Attendance summary card
         AttendanceSummaryCardHR(
-            loading = state.loading,
-            summary = state.summary,
+            state = state,
             onDateClick = { showPicker = true },
-            onView = onViewReport,
-            onGenerate = onGenerateReport
+            onViewReport = { state.summary?.dateMillis?.let { onViewReport(it) } },
+            onGenerateReport = { state.summary?.dateMillis?.let { onGenerateReport(it) } }
         )
 
-        // Quick Actions
+        // Quick actions
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             QuickActionCard(
                 title = "Attendance Reports",
-                subtitle = "Open daily details and summary",
-                icon = Icons.Outlined.Assessment,
-                modifier = Modifier.weight(1f),
-                onClick = onViewReport
+                subtitle = "Open daily details",
+                onClick = { state.summary?.dateMillis?.let { onViewReport(it) } },
+                modifier = Modifier.weight(1f)
             )
             QuickActionCard(
                 title = "Manage Geo-Fence",
                 subtitle = "Configure office coordinates",
-                icon = Icons.Outlined.Place,
-                modifier = Modifier.weight(1f),
-                onClick = onManageGeofence
+                onClick = onManageGeofence,
+                modifier = Modifier.weight(1f)
             )
         }
     }
 }
 
 @Composable
-private fun AttendanceSummaryCardHR(
-    loading: Boolean,
-    summary: com.phuonghai.jscattendanceapp.ui.screen.dashboard.AttendanceSummary?,
+fun AttendanceSummaryCardHR(
+    state: HRDashboardState,
     onDateClick: () -> Unit,
-    onView: () -> Unit,
-    onGenerate: () -> Unit
+    onViewReport: () -> Unit,
+    onGenerateReport: () -> Unit
 ) {
     val sdf = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
-    val dateText = summary?.let { sdf.format(Date(it.dateMillis)) } ?: ""
+    val dateText = state.summary?.let { sdf.format(Date(it.dateMillis)) } ?: ""
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Attendance Summary", style = MaterialTheme.typography.titleLarge)
-
-                // Clickable date
-                Text(
-                    text = dateText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier
-                        .clickable(onClick = onDateClick)
-                        .padding(4.dp)
-                )
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            when {
-                loading -> {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(12.dp))
-                    Text("Loading…", style = MaterialTheme.typography.bodyMedium)
-                }
-                summary != null -> {
-                    Text("Present: ${summary.presentRate}%", style = MaterialTheme.typography.bodyMedium)
-                    Text("Absent: ${summary.absentRate}%", style = MaterialTheme.typography.bodyMedium)
-                    Text("Late: ${summary.lateRate}%", style = MaterialTheme.typography.bodyMedium)
-
-                    Spacer(Modifier.height(20.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally)
-                    ) {
-                        TextButton(onClick = onView) { Text("View Report") }
-                        TextButton(onClick = onGenerate) { Text("Generate Report") }
-                    }
-                }
-                else -> {
-                    Text("No data", style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun QuickActionCard(
-    title: String,
-    subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = modifier.clickable { onClick() }
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(
@@ -180,11 +104,87 @@ private fun QuickActionCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Icon(icon, contentDescription = null)
+                Text("Attendance Summary", style = MaterialTheme.typography.titleLarge)
+                Text(dateText, modifier = Modifier.clickable(onClick = onDateClick).padding(4.dp))
             }
-            Spacer(Modifier.height(6.dp))
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium)
+
+            Spacer(Modifier.height(12.dp))
+
+            when {
+                state.isLoading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                state.error != null -> Text("Error: ${state.error}", color = MaterialTheme.colorScheme.error)
+                state.summary != null -> {
+                    Text("Present: ${state.summary.presentRate}%")
+                    Text("Absent: ${state.summary.absentRate}%")
+                    Text("Late: ${state.summary.lateRate}%")
+
+                    Spacer(Modifier.height(12.dp))
+
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OutlinedButton(onClick = onViewReport) { Text("View Report") }
+                        Button(onClick = onGenerateReport) { Text("Generate Report") }
+                    }
+                }
+                else -> Text("No data")
+            }
+        }
+    }
+}
+
+@Composable
+fun QuickActionCard(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(modifier = modifier.clickable { onClick() }) {
+        Column(Modifier.padding(12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+@Composable
+fun AttendanceReportScreen(
+    vm: HRDashboardViewModel = hiltViewModel(),
+    dateMillis: Long
+) {
+    var records by remember { mutableStateOf(emptyList<com.phuonghai.jscattendanceapp.data.model.AttendanceRecord>()) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(dateMillis) {
+        loading = true
+        error = null
+        try {
+            records = vm.loadRecords(dateMillis)
+        } catch (e: Exception) {
+            error = e.message
+        } finally {
+            loading = false
+        }
+    }
+
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Text("Attendance Report", style = MaterialTheme.typography.headlineSmall)
+
+        when {
+            loading -> CircularProgressIndicator()
+            error != null -> Text("Error: $error", color = MaterialTheme.colorScheme.error)
+            records.isEmpty() -> Text("No records found")
+            else -> LazyColumn {
+                items(records) { record ->
+                    Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text("Employee ID: ${record.employeeId}")
+                            Text("Status: ${record.status}")
+                            Text("Time: ${java.text.DateFormat.getDateTimeInstance().format(record.timestamp)}")
+                            Text("Note: ${record.note ?: "-"}")
+                        }
+                    }
+                }
+            }
         }
     }
 }

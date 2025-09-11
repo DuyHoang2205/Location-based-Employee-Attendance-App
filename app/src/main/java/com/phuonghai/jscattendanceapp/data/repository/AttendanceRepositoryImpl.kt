@@ -1,50 +1,40 @@
 package com.phuonghai.jscattendanceapp.data.repository
 
 import com.phuonghai.jscattendanceapp.data.local.AttendanceDao
-import com.phuonghai.jscattendanceapp.data.local.AttendanceEntity
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
+import com.phuonghai.jscattendanceapp.data.remote.FirebaseAttendanceService
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class AttendanceRepositoryImpl @Inject constructor(
-    private val dao: AttendanceDao
+    private val dao: AttendanceDao,
+    private val remote: FirebaseAttendanceService
 ) : AttendanceRepository {
 
-
     override suspend fun insertRecord(record: AttendanceRecord) {
-        dao.insertRecord(
-            AttendanceEntity(
-                id = record.id,
-                employeeId = record.employeeId,
-                timestamp = record.timestamp,
-                latitude = record.latitude,
-                longitude = record.longitude,
-                accuracyM = record.accuracyM,
-                status = record.status,
-                note = record.note
-            )
-        )
-    }
+        // Insert locally as unsynced → get localId back
+        val localId = dao.insertRecord(record.copy(isSynced = false)).toInt()
 
-    override fun getAllRecords(): Flow<List<AttendanceRecord>> {
-        return dao.getAllRecords().map { list ->
-            list.map {
-                AttendanceRecord(
-                    id = it.id,
-                    employeeId = it.employeeId,
-                    timestamp = it.timestamp,
-                    latitude = it.latitude,
-                    longitude = it.longitude,
-                    accuracyM = it.accuracyM,
-                    status = it.status,
-                    note = it.note
-                )
-            }
+        // Try syncing to Firestore
+        try {
+            remote.saveAttendance(record)
+            dao.updateRecordSynced(localId) // 🔥 just update, not insert again
+        } catch (e: Exception) {
+            // stays unsynced, will retry later
         }
     }
 
-    override suspend fun clearAll() {
-        dao.clearAll()
+    override fun getAllRecords(): Flow<List<AttendanceRecord>> = dao.getAllRecords()
+
+    override suspend fun clearAll() = dao.clearAll()
+
+    suspend fun syncUnsyncedRecords() {
+        val unsynced = dao.getUnsyncedRecords()
+        unsynced.forEach { record ->
+            try {
+                remote.saveAttendance(record)
+                dao.updateRecordSynced(record.localId) // 🔥 update instead of re-insert
+            } catch (_: Exception) { }
+        }
     }
 }

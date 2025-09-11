@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.*
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
@@ -11,11 +12,11 @@ import android.util.Log
 import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import com.google.android.gms.location.*
+import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.R
 import com.phuonghai.jscattendanceapp.data.model.GeofenceModel
 
 class GeofenceService : Service() {
-
 
     companion object {
         const val CHANNEL_ID = "GeofenceChannel"
@@ -42,7 +43,17 @@ class GeofenceService : Service() {
         }
 
         createNotificationChannel()
-        startForeground(NOTIFICATION_ID, buildNotification("Geofence monitoring active"))
+
+        // ✅ Android 10+ requires passing the service type
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(
+                NOTIFICATION_ID,
+                buildNotification("Geofence monitoring active"),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, buildNotification("Geofence monitoring active"))
+        }
 
         fusedClient = LocationServices.getFusedLocationProviderClient(this)
 
@@ -58,7 +69,7 @@ class GeofenceService : Service() {
             override fun onLocationResult(result: LocationResult) {
                 val loc = result.lastLocation
                 if (loc != null) {
-                    Log.d("GeofenceService", "Location: ${loc.latitude}, ${loc.longitude}")
+                    Log.d("GeofenceService", "📍 Location: ${loc.latitude}, ${loc.longitude}")
                 }
             }
         }
@@ -68,28 +79,28 @@ class GeofenceService : Service() {
         registerGeofence()
     }
 
+    @RequiresPermission(Manifest.permission.ACCESS_FINE_LOCATION)
     private fun registerGeofence() {
-        val geofenceData = GeofenceModel()
+        val firestore = FirebaseFirestore.getInstance()
+        firestore.collection("geofences")
+            .document("office") // ID used in AdminGeofenceScreen
+            .get()
+            .addOnSuccessListener { doc ->
+                val lat = doc.getDouble("lat") ?: 0.0
+                val lng = doc.getDouble("lng") ?: 0.0
+                val radius = doc.getDouble("radius")?.toFloat() ?: 100f
 
-        val geofence = GeofenceUtils.buildGeofence(
-            geofenceData.GEOFENCE_ID,
-            geofenceData.lat,
-            geofenceData.lng,
-            geofenceData.radius
-        )
+                val geofence = GeofenceUtils.buildGeofence("office", lat, lng, radius)
+                val request = GeofenceUtils.buildRequest(geofence)
+                val client = GeofenceUtils.getClient(this)
+                val pendingIntent = GeofenceUtils.getPendingIntent(this)
 
-
-
-        val request = GeofenceUtils.buildRequest(geofence)
-        val client = GeofenceUtils.getClient(this)
-        val pendingIntent = GeofenceUtils.getPendingIntent(this)
-
-        client.addGeofences(request, pendingIntent)
-            .addOnSuccessListener {
-                Log.d("GeofenceService", "✅ addGeofences succeeded")
+                client.addGeofences(request, pendingIntent)
+                    .addOnSuccessListener { Log.d("GeofenceService", "✅ Geofence registered") }
+                    .addOnFailureListener { e -> Log.e("GeofenceService", "❌ addGeofences failed", e) }
             }
             .addOnFailureListener { e ->
-                Log.e("GeofenceService", "❌ addGeofences failed", e)
+                Log.e("GeofenceService", "❌ Failed to fetch geofence from Firebase", e)
             }
     }
 
@@ -106,7 +117,6 @@ class GeofenceService : Service() {
         super.onDestroy()
         fusedClient.removeLocationUpdates(locationCallback)
 
-        // ✅ Remove geofence when stopping
         GeofenceUtils.getClient(this).removeGeofences(GeofenceUtils.getPendingIntent(this))
             .addOnSuccessListener {
                 Log.d("GeofenceService", "✅ Geofence removed on service stop")
@@ -140,14 +150,14 @@ class GeofenceService : Service() {
     }
 
     private fun logPermissionState() {
-        val perms = listOf(
+        val perms = mutableListOf(
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_BACKGROUND_LOCATION,
             Manifest.permission.FOREGROUND_SERVICE,
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            perms.plus(Manifest.permission.FOREGROUND_SERVICE_LOCATION)
+            perms.add(Manifest.permission.FOREGROUND_SERVICE_LOCATION)
         }
 
         for (perm in perms) {
