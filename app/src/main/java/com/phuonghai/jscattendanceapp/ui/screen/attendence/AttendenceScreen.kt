@@ -3,30 +3,26 @@ package com.phuonghai.jscattendanceapp.ui.screen.attendence
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
-import com.phuonghai.jscattendanceapp.data.model.Status
-import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import com.phuonghai.jscattendanceapp.utils.GeofenceBroadcastReceiver
 import com.phuonghai.jscattendanceapp.utils.GeofenceService
 import java.text.SimpleDateFormat
@@ -39,7 +35,7 @@ fun AttendanceScreen(
 ) {
     val records by viewModel.records.collectAsState()
     var searchText by remember { mutableStateOf("") }
-    val filters = listOf("All", "Synced", "Pending", "Flagged", "This week", "Test")
+    val filters = listOf("All", "Synced", "Pending", "Flagged")
     var selectedFilter by remember { mutableStateOf("All") }
     val context = LocalContext.current
 
@@ -49,7 +45,10 @@ fun AttendanceScreen(
     val foregroundServiceLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) startGeofenceService(context) { isServiceRunning = true }
+        if (granted) {
+            startGeofenceService(context) { isServiceRunning = true }
+            runInitialGeofenceCheck(context, viewModel) // ✅ check immediately
+        }
     }
 
     val backgroundLocationLauncher = rememberLauncherForActivityResult(
@@ -58,7 +57,10 @@ fun AttendanceScreen(
         if (granted) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 foregroundServiceLauncher.launch(Manifest.permission.FOREGROUND_SERVICE_LOCATION)
-            } else startGeofenceService(context) { isServiceRunning = true }
+            } else {
+                startGeofenceService(context) { isServiceRunning = true }
+                runInitialGeofenceCheck(context, viewModel)
+            }
         }
     }
 
@@ -70,7 +72,10 @@ fun AttendanceScreen(
                 backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 foregroundServiceLauncher.launch(Manifest.permission.FOREGROUND_SERVICE_LOCATION)
-            } else startGeofenceService(context) { isServiceRunning = true }
+            } else {
+                startGeofenceService(context) { isServiceRunning = true }
+                runInitialGeofenceCheck(context, viewModel)
+            }
         }
     }
 
@@ -80,8 +85,12 @@ fun AttendanceScreen(
         if (granted) fineLocationLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+    // 🔑 Auto-start when screen loads
+    LaunchedEffect(Unit) {
+        coarseLocationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+    }
 
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         // --- Geofence status ---
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -113,31 +122,12 @@ fun AttendanceScreen(
         )
 
         Spacer(modifier = Modifier.height(5.dp))
-        FilterChips(
-            filters = filters,
-            selectedFilter = selectedFilter,
-            onFilterSelected = { filter -> selectedFilter = filter }
-        )
-
-        when (selectedFilter) {
-            "All" -> Text("Showing all records")
-            "Synced" -> Text("Showing synced records")
-            "Pending" -> Text("Showing pending records")
-            else -> Text("Other filter selected")
-        }
+        FilterChips(filters = filters, selectedFilter = selectedFilter, onFilterSelected = { selectedFilter = it })
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // --- Test / Start / Stop / Clear ---
+        // --- Manual Start/Stop ---
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
-                val testIntent = Intent(context, GeofenceBroadcastReceiver::class.java).apply {
-                    action = "com.phuonghai.jscattendanceapp.TEST"
-                    putExtra("test", true)
-                }
-                context.sendBroadcast(testIntent)
-            }, modifier = Modifier.weight(1f)) { Text("Test Broadcast") }
-
             Button(onClick = {
                 if (!isServiceRunning) coarseLocationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
                 else stopGeofenceService(context) { isServiceRunning = false }
@@ -150,27 +140,6 @@ fun AttendanceScreen(
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
             ) { Text("Clear All") }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // --- Manual Check-In / Check-Out ---
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
-                val record = AttendanceRecord(
-                    employeeId = FirebaseAuth.getInstance().currentUser?.uid ?: "unknown",
-                    status = Status.CHECK_IN
-                )
-                viewModel.addAttendance(record)
-            }, modifier = Modifier.weight(1f)) { Text("Check In") }
-
-            Button(onClick = {
-                val record = AttendanceRecord(
-                    employeeId = FirebaseAuth.getInstance().currentUser?.uid ?: "unknown",
-                    status = Status.CHECK_OUT
-                )
-                viewModel.addAttendance(record)
-            }, modifier = Modifier.weight(1f)) { Text("Check Out") }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -187,7 +156,6 @@ fun AttendanceScreen(
 @Composable
 fun AttendanceCard(record: AttendanceRecord) {
     val dateFormatter = remember { SimpleDateFormat("EEE, MMM d • HH:mm", Locale.getDefault()) }
-    val auth = FirebaseAuth.getInstance()
     val firestore = FirebaseFirestore.getInstance()
 
     var username by remember { mutableStateOf("") }
@@ -211,6 +179,7 @@ fun AttendanceCard(record: AttendanceRecord) {
             Text("Name: $username", style = MaterialTheme.typography.bodyMedium)
             Text("Email: $email", style = MaterialTheme.typography.bodyMedium)
             Text("Employee ID: ${record.employeeId}", style = MaterialTheme.typography.bodyMedium)
+            Text("Note: ${record.note}", style = MaterialTheme.typography.bodyMedium)
             Text("Status: ${record.status}")
             Text("Time: ${dateFormatter.format(Date(record.timestamp))}")
         }
@@ -242,4 +211,41 @@ fun FilterChips(filters: List<String>, selectedFilter: String, onFilterSelected:
             )
         }
     }
+}
+
+private fun runInitialGeofenceCheck(context: Context, viewModel: AttendanceViewModel) {
+    val fusedClient = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(context)
+    try {
+        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            fusedClient.getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, null)
+                .addOnSuccessListener { loc ->
+                    loc?.let {
+                        val geo = com.phuonghai.jscattendanceapp.data.model.GeofenceModel()
+                        val inside = isInsideGeofence(it.latitude, it.longitude, geo)
+                        if (inside) {
+                            val record = AttendanceRecord(
+                                employeeId = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: "unknown",
+                                timestamp = System.currentTimeMillis(),
+                                latitude = it.latitude,
+                                longitude = it.longitude,
+                                status = com.phuonghai.jscattendanceapp.data.model.Status.CHECK_IN,
+                                note = "Auto check-in at startup"
+                            )
+                            viewModel.addAttendance(record)
+                            Log.d("AttendanceScreen", "✅ Auto check-in at startup")
+                        }
+                    }
+                }
+        }
+    } catch (e: Exception) {
+        Log.e("AttendanceScreen", "❌ Failed to get current location", e)
+    }
+}
+
+private fun isInsideGeofence(lat: Double, lng: Double, geo: com.phuonghai.jscattendanceapp.data.model.GeofenceModel): Boolean {
+    val results = FloatArray(1)
+    android.location.Location.distanceBetween(lat, lng, geo.lat, geo.lng, results)
+    return results[0] <= geo.radius
 }

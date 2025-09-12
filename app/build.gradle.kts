@@ -62,6 +62,7 @@ dependencies {
     implementation(libs.androidx.adapters)
     implementation(libs.material3)
     implementation(libs.ui)
+    implementation(libs.play.services.maps)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
