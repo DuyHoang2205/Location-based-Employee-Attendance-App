@@ -8,8 +8,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AttendanceDao {
-    @Insert
-    suspend fun insertRecord(record: AttendanceRecord): Long  // return rowId
+
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun insertRecord(record: AttendanceRecord): Long
 
     @Query("SELECT * FROM attendance_records ORDER BY timestamp DESC")
     fun getAllRecords(): Flow<List<AttendanceRecord>>
@@ -20,6 +21,6 @@ interface AttendanceDao {
     @Query("SELECT * FROM attendance_records WHERE isSynced = 0")
     suspend fun getUnsyncedRecords(): List<AttendanceRecord>
 
-    @Query("UPDATE attendance_records SET isSynced = 1 WHERE localId = :id")
-    suspend fun updateRecordSynced(id: Int)  // 🔥 new function
+    @Query("UPDATE attendance_records SET isSynced = 1 WHERE docId = :id")
+    suspend fun updateRecordSynced(id: Int)
 }

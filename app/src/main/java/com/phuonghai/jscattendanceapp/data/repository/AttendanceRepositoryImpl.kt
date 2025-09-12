@@ -1,5 +1,6 @@
 package com.phuonghai.jscattendanceapp.data.repository
 
+import android.util.Log
 import com.phuonghai.jscattendanceapp.data.local.AttendanceDao
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
 import com.phuonghai.jscattendanceapp.data.remote.FirebaseAttendanceService
@@ -11,39 +12,62 @@ class AttendanceRepositoryImpl @Inject constructor(
     private val remote: FirebaseAttendanceService
 ) : AttendanceRepository {
 
+    // Insert a new record and try syncing immediately
     override suspend fun insertRecord(record: AttendanceRecord) {
-        // Insert locally as unsynced → get localId back
-        val localId = dao.insertRecord(record.copy(isSynced = false)).toInt()
+        // Assign Firestore docId if missing
+        if (record.docId.isNullOrEmpty()) {
+            record.docId = "${record.employeeId}_${record.timestamp}"
+        }
 
-        // Try syncing to Firestore
+        // Insert locally as unsynced and get localId
+        val localIdLong: Long = dao.insertRecord(record.copy(isSynced = false))
+        val localIdInt: Int = localIdLong.toInt() // ✅ Convert Long to Int
+
+        // Attempt to push to Firebase
         try {
             remote.saveAttendance(record)
-            dao.updateRecordSynced(localId)
+            dao.updateRecordSynced(localIdInt )// mark local as synced
+            Log.d("AttendanceRepo", "Record synced: ${record.docId}")
         } catch (e: Exception) {
-            // stays unsynced, will retry later
+            Log.e("AttendanceRepo", "Failed to sync record ${record.localId}", e)
         }
     }
 
+    // Get all records from local Room DB
     override fun getAllRecords(): Flow<List<AttendanceRecord>> = dao.getAllRecords()
 
     override suspend fun clearAll() = dao.clearAll()
 
+    // Push all unsynced records to Firebase
     suspend fun syncUnsyncedRecords() {
         val unsynced = dao.getUnsyncedRecords()
         unsynced.forEach { record ->
             try {
                 remote.saveAttendance(record)
                 dao.updateRecordSynced(record.localId)
-            } catch (_: Exception) { }
+                Log.d("AttendanceRepo", "Unsynced record pushed: ${record.docId}")
+            } catch (e: Exception) {
+                Log.e("AttendanceRepo", "Failed to push unsynced record ${record.localId}", e)
+            }
         }
     }
 
-    // 🔑 Fetch user-specific records from Firebase
-    suspend fun getUserAttendance(uid: String): List<AttendanceRecord> {
-        return try {
-            remote.getAttendanceByUser(uid)
+    // Pull user-specific records from Firebase and save to Room
+    suspend fun syncFromFirebase(uid: String) {
+        try {
+            val remoteRecords = remote.getAttendanceByUser(uid)
+            remoteRecords.forEach {
+                dao.insertRecord(it.copy(isSynced = true)) // mark as synced in local DB
+            }
+            Log.d("AttendanceRepo", "Pulled ${remoteRecords.size} records from Firebase for $uid")
         } catch (e: Exception) {
-            emptyList()
+            Log.e("AttendanceRepo", "Failed to pull records from Firebase for $uid", e)
         }
+    }
+
+    // Combined two-way sync: push local unsynced → Firebase, then pull latest from Firebase
+    suspend fun syncTwoWay(uid: String) {
+        syncUnsyncedRecords() // push local → Firebase
+        syncFromFirebase(uid)  // pull Firebase → Room
     }
 }

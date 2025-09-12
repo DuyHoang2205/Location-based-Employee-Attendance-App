@@ -29,7 +29,9 @@ class AttendanceViewModel @Inject constructor(
         viewModelScope.launch { repository.clearAll() }
     }
 
-    fun syncNow() {
-        viewModelScope.launch { repository.syncUnsyncedRecords() }
+    fun syncNow(uid: String) {
+        viewModelScope.launch {
+            repository.syncTwoWay(uid)// pull remote
+        }
     }
 }

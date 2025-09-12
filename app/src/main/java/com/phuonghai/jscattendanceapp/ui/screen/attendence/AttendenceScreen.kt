@@ -88,6 +88,12 @@ fun AttendanceScreen(
     // 🔑 Auto-start when screen loads
     LaunchedEffect(Unit) {
         coarseLocationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        val uid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: return@LaunchedEffect
+        viewModel.syncNow(uid)
+
+
+
+    // sync local ↔ remote
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
