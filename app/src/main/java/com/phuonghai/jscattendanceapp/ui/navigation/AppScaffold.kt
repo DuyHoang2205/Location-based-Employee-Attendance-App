@@ -122,7 +122,10 @@ fun AppScaffold(
                 composable(AppScreen.Reports.route) { AttendanceReportScreen() } // <— show your report screen
 
                 // Admin / shared with HR
-                composable(AppScreen.AdminDashboard.route) { AdminDashboardScreen() }
+                composable(AppScreen.AdminDashboard.route) {
+                    AdminDashboardScreen(
+                        onManageGeofence = {navController.navigate(AppScreen.AdminGeofence.route)}
+                    ) }
                 composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() } // visible to ADMIN + HR
                 composable(AppScreen.HRDashboard.route) {
                     HRDashboardScreen(

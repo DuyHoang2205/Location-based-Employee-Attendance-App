@@ -26,16 +26,16 @@ class HRReportRepository @Inject constructor(
     // ✅ Fetch records and attach employee names
     suspend fun getRecordsForDateWithUserNames(dateMillis: Long): List<AttendanceRecord> {
         val records = service.getAttendanceForDate(dateMillis)
+            .sortedByDescending { it.timestamp } // 🔹 sort newest first
 
         return records.map { record ->
-            // Fetch the user document using the service's Firestore instance
             val userDoc = service.firestore.collection("users")
                 .document(record.employeeId)
                 .get()
                 .await()
 
             val name = userDoc.getString("name") ?: "Unknown"
-            record.copy(name = name) // make sure AttendanceRecord has 'name: String?'
+            record.copy(name = name)
         }
     }
 }

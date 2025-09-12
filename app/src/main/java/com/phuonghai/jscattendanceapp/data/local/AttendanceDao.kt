@@ -15,6 +15,9 @@ interface AttendanceDao {
     @Query("SELECT * FROM attendance_records ORDER BY timestamp DESC")
     fun getAllRecords(): Flow<List<AttendanceRecord>>
 
+    @Query("SELECT * FROM attendance_records WHERE employeeId = :uid ORDER BY timestamp DESC")
+    fun getRecordsForUser(uid: String): Flow<List<AttendanceRecord>>
+
     @Query("DELETE FROM attendance_records")
     suspend fun clearAll()
 
@@ -23,4 +26,10 @@ interface AttendanceDao {
 
     @Query("UPDATE attendance_records SET isSynced = 1 WHERE docId = :id")
     suspend fun updateRecordSynced(id: Int)
+
+    @Query("UPDATE attendance_records SET isSynced = 1 WHERE docId = :docId")
+    suspend fun updateRecordSyncedByDocId(docId: String)
+    @Query("SELECT * FROM attendance_records WHERE employeeId = :employeeId AND timestamp >= :startOfDay AND timestamp <= :endOfDay ORDER BY timestamp DESC")
+    fun getRecordsForEmployeeBetween(employeeId: String, startOfDay: Long, endOfDay: Long):
+            Flow<List<AttendanceRecord>>
 }

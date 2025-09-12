@@ -14,19 +14,16 @@ class AttendanceRepositoryImpl @Inject constructor(
 
     // Insert a new record and try syncing immediately
     override suspend fun insertRecord(record: AttendanceRecord) {
-        // Assign Firestore docId if missing
         if (record.docId.isNullOrEmpty()) {
             record.docId = "${record.employeeId}_${record.timestamp}"
         }
 
-        // Insert locally as unsynced and get localId
-        val localIdLong: Long = dao.insertRecord(record.copy(isSynced = false))
-        val localIdInt: Int = localIdLong.toInt() // ✅ Convert Long to Int
+        val localId = dao.insertRecord(record.copy(isSynced = false)).toInt()
 
-        // Attempt to push to Firebase
         try {
             remote.saveAttendance(record)
-            dao.updateRecordSynced(localIdInt )// mark local as synced
+            // Update by docId to ensure correct match
+            dao.updateRecordSyncedByDocId(record.docId!!)
             Log.d("AttendanceRepo", "Record synced: ${record.docId}")
         } catch (e: Exception) {
             Log.e("AttendanceRepo", "Failed to sync record ${record.localId}", e)
@@ -35,6 +32,7 @@ class AttendanceRepositoryImpl @Inject constructor(
 
     // Get all records from local Room DB
     override fun getAllRecords(): Flow<List<AttendanceRecord>> = dao.getAllRecords()
+    fun getRecordsForUser(uid: String): Flow<List<AttendanceRecord>> = dao.getRecordsForUser(uid)
 
     override suspend fun clearAll() = dao.clearAll()
 

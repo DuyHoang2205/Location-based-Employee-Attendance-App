@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.*
@@ -31,12 +32,13 @@ fun AttendanceReportScreen(
     val state by vm.uiState
     var showPicker by remember { mutableStateOf(false) }
     val sdf = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
+    val context = LocalContext.current
 
-    // Date picker
+    // --- Date Picker ---
     if (showPicker) {
         val calendar = Calendar.getInstance().apply { timeInMillis = vm.selectedDateMillis.value }
         DatePickerDialog(
-            LocalContext.current,
+            context,
             { _, year, month, dayOfMonth ->
                 val cal = Calendar.getInstance().apply { set(year, month, dayOfMonth, 0, 0, 0) }
                 vm.onPickDate(cal.timeInMillis)
@@ -54,32 +56,39 @@ fun AttendanceReportScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // --- Header ---
         Text("HR Attendance Report", style = MaterialTheme.typography.headlineSmall)
 
+        // --- Date Selector ---
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { showPicker = true },
+                .clickable { showPicker = true }
+                .padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(sdf.format(Date(vm.selectedDateMillis.value)))
+            Text(sdf.format(Date(vm.selectedDateMillis.value)), style = MaterialTheme.typography.titleMedium)
             TextButton(onClick = { showPicker = true }) { Text("Change Date") }
         }
 
+        // --- Loading & Error ---
         if (state.loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
+        // --- List with summary on top ---
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(state.records, key = { it.docId ?: it.localId.toString() }) { record ->
-                EmployeeAttendanceRow(record)
-            }
-
+            // Summary first
             item {
                 AttendanceSummaryBlock(state.records)
+            }
+
+            // Records: newest first
+            items(state.records.sortedByDescending { it.timestamp }, key = { it.docId ?: it.localId.toString() }) { record ->
+                EmployeeAttendanceRow(record)
             }
         }
     }
@@ -89,7 +98,7 @@ fun AttendanceReportScreen(
 fun EmployeeAttendanceRow(record: AttendanceRecord) {
     var name by remember { mutableStateOf(record.name ?: "Loading...") }
 
-    // Fetch employee name from Firestore if null
+    // Fetch employee name if missing
     LaunchedEffect(record.employeeId) {
         if (record.name.isNullOrEmpty()) {
             try {
@@ -108,27 +117,29 @@ fun EmployeeAttendanceRow(record: AttendanceRecord) {
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = Icons.Outlined.Person,
                 contentDescription = null,
-                modifier = Modifier.size(36.dp).clip(CircleShape)
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Name: $name", style = MaterialTheme.typography.titleSmall)
-                Text("Status: ${record.status.name}", style = MaterialTheme.typography.bodySmall)
+                Text(name, style = MaterialTheme.typography.titleMedium)
+                Text("Status: ${record.status.name}", style = MaterialTheme.typography.bodyMedium)
                 Text(
                     "Time: ${SimpleDateFormat("dd MMM yyyy • HH:mm", Locale.getDefault()).format(Date(record.timestamp))}",
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodyMedium
                 )
-                Text("Synced: ${record.isSynced}", style = MaterialTheme.typography.bodySmall)
-                record.note?.let { Text("Note: $it", style = MaterialTheme.typography.bodySmall) }
+                record.note?.let { Text("Note: $it", style = MaterialTheme.typography.bodyMedium) }
             }
         }
     }
@@ -141,17 +152,20 @@ fun AttendanceSummaryBlock(records: List<AttendanceRecord>) {
     val absent = (records.count { it.status.name == "CHECK_OUT" } * 100) / total
     val late = (records.count { it.note?.contains("late", true) == true } * 100) / total
 
-    Surface(
+    Card(
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-        modifier = Modifier.fillMaxWidth()
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(6.dp)
     ) {
-        Column(Modifier.padding(12.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Summary", style = MaterialTheme.typography.titleMedium)
-            Text("Total: $total")
-            Text("Present: $present%")
-            Text("Absent: $absent%")
-            Text("Late: $late%")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Total: $total")
+                Text("Present: $present%")
+                Text("Absent: $absent%")
+                Text("Late: $late%")
+            }
         }
     }
 }
