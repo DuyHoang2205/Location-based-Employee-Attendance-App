@@ -123,6 +123,11 @@ fun EmployeeAttendanceRow(record: AttendanceRecord) {
             Column(Modifier.weight(1f)) {
                 Text("Name: $name", style = MaterialTheme.typography.titleSmall)
                 Text("Status: ${record.status.name}", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "Time: ${SimpleDateFormat("dd MMM yyyy • HH:mm", Locale.getDefault()).format(Date(record.timestamp))}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text("Synced: ${record.isSynced}", style = MaterialTheme.typography.bodySmall)
                 record.note?.let { Text("Note: $it", style = MaterialTheme.typography.bodySmall) }
             }
         }

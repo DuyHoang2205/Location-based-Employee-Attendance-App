@@ -3,18 +3,18 @@ package com.phuonghai.jscattendanceapp.ui.screen.dashboard
 import android.app.DatePickerDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import com.phuonghai.jscattendanceapp.ui.screen.dashboard.generateAttendancePdf
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -22,11 +22,11 @@ import java.util.*
 fun HRDashboardScreen(
     vm: HRDashboardViewModel = hiltViewModel(),
     onViewReport: (Long) -> Unit = {},
-    onManageGeofence: () -> Unit = {},
-    onGenerateReport: (Long) -> Unit = {}
+    onManageGeofence: () -> Unit = {}
 ) {
     val state = vm.uiState.value
     var showPicker by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     // --- Date Picker Dialog ---
     if (showPicker) {
@@ -34,7 +34,7 @@ fun HRDashboardScreen(
         val calendar = Calendar.getInstance().apply { timeInMillis = pickerState.value }
 
         DatePickerDialog(
-            LocalContext.current,
+            context,
             { _, year, month, dayOfMonth ->
                 val cal = Calendar.getInstance().apply {
                     set(year, month, dayOfMonth, 0, 0, 0)
@@ -57,9 +57,9 @@ fun HRDashboardScreen(
         // Attendance summary card
         AttendanceSummaryCardHR(
             state = state,
+            vm = vm,
             onDateClick = { showPicker = true },
-            onViewReport = { state.summary?.dateMillis?.let { onViewReport(it) } },
-            onGenerateReport = { state.summary?.dateMillis?.let { onGenerateReport(it) } }
+            onViewReport = { state.summary?.dateMillis?.let { onViewReport(it) } }
         )
 
         // Quick actions
@@ -86,10 +86,11 @@ fun HRDashboardScreen(
 @Composable
 fun AttendanceSummaryCardHR(
     state: HRDashboardState,
+    vm: HRDashboardViewModel,
     onDateClick: () -> Unit,
     onViewReport: () -> Unit,
-    onGenerateReport: () -> Unit
 ) {
+    val context = LocalContext.current
     val sdf = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
     val dateText = state.summary?.let { sdf.format(Date(it.dateMillis)) } ?: ""
 
@@ -122,7 +123,16 @@ fun AttendanceSummaryCardHR(
 
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         OutlinedButton(onClick = onViewReport) { Text("View Report") }
-                        Button(onClick = onGenerateReport) { Text("Generate Report") }
+
+                        Button(onClick = {
+                            // Generate PDF asynchronously
+                            state.summary.dateMillis.let { dateMillis ->
+                                vm.viewModelScope.launch {
+                                    val records = vm.loadRecords(dateMillis)
+                                    generateAttendancePdf(context, records, dateMillis)
+                                }
+                            }
+                        }) { Text("Generate Report") }
                     }
                 }
                 else -> Text("No data")
@@ -142,49 +152,6 @@ fun QuickActionCard(
         Column(Modifier.padding(12.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-@Composable
-fun AttendanceReportScreen(
-    vm: HRDashboardViewModel = hiltViewModel(),
-    dateMillis: Long
-) {
-    var records by remember { mutableStateOf(emptyList<com.phuonghai.jscattendanceapp.data.model.AttendanceRecord>()) }
-    var loading by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(dateMillis) {
-        loading = true
-        error = null
-        try {
-            records = vm.loadRecords(dateMillis)
-        } catch (e: Exception) {
-            error = e.message
-        } finally {
-            loading = false
-        }
-    }
-
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Attendance Report", style = MaterialTheme.typography.headlineSmall)
-
-        when {
-            loading -> CircularProgressIndicator()
-            error != null -> Text("Error: $error", color = MaterialTheme.colorScheme.error)
-            records.isEmpty() -> Text("No records found")
-            else -> LazyColumn {
-                items(records) { record ->
-                    Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Column(Modifier.padding(12.dp)) {
-                            Text("Employee ID: ${record.employeeId}")
-                            Text("Status: ${record.status}")
-                            Text("Time: ${java.text.DateFormat.getDateTimeInstance().format(record.timestamp)}")
-                            Text("Note: ${record.note ?: "-"}")
-                        }
-                    }
-                }
-            }
         }
     }
 }
