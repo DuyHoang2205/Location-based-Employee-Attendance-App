@@ -3,6 +3,7 @@ package com.phuonghai.jscattendanceapp.di
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.data.remote.HRReportService
+import com.phuonghai.jscattendanceapp.data.repository.GeofenceRepository
 import com.phuonghai.jscattendanceapp.data.repository.HRReportRepository
 import dagger.Module
 import dagger.Provides

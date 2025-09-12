@@ -18,7 +18,7 @@ class AttendanceRepositoryImpl @Inject constructor(
         // Try syncing to Firestore
         try {
             remote.saveAttendance(record)
-            dao.updateRecordSynced(localId) // 🔥 just update, not insert again
+            dao.updateRecordSynced(localId)
         } catch (e: Exception) {
             // stays unsynced, will retry later
         }
@@ -33,8 +33,17 @@ class AttendanceRepositoryImpl @Inject constructor(
         unsynced.forEach { record ->
             try {
                 remote.saveAttendance(record)
-                dao.updateRecordSynced(record.localId) // 🔥 update instead of re-insert
+                dao.updateRecordSynced(record.localId)
             } catch (_: Exception) { }
+        }
+    }
+
+    // 🔑 Fetch user-specific records from Firebase
+    suspend fun getUserAttendance(uid: String): List<AttendanceRecord> {
+        return try {
+            remote.getAttendanceByUser(uid)
+        } catch (e: Exception) {
+            emptyList()
         }
     }
 }

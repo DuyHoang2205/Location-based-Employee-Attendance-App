@@ -11,9 +11,9 @@ class FirebaseAttendanceService @Inject constructor(
     private val attendanceCol get() = db.collection("attendance")
 
     suspend fun saveAttendance(record: AttendanceRecord) {
-        val docRef = attendanceCol.document()
-        record.docId = docRef.id
-        docRef.set(record).await()
+        val docId = "${record.employeeId}_${record.timestamp}"
+        record.docId = docId
+        attendanceCol.document(docId).set(record).await()
     }
 
     suspend fun getAttendanceByUser(uid: String): List<AttendanceRecord> {

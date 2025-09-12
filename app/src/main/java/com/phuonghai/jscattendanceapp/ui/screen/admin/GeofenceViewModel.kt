@@ -1,3 +1,4 @@
+// ui/screen/admin/GeofenceViewModel.kt
 package com.phuonghai.jscattendanceapp.ui.screen.admin
 
 import androidx.compose.runtime.mutableStateOf
@@ -8,10 +9,11 @@ import com.phuonghai.jscattendanceapp.data.repository.GeofenceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
+import androidx.compose.runtime.State
 data class GeofenceUiState(
     val latitude: String = "",
     val longitude: String = "",
+    val radius: String = "100", // default 100m
     val error: String? = null
 )
 
@@ -20,60 +22,51 @@ class GeofenceViewModel @Inject constructor(
     private val repo: GeofenceRepository
 ) : ViewModel() {
 
-    // UI state for text fields and error
-    var state = mutableStateOf(GeofenceUiState())
-        private set
+    private val _state = mutableStateOf(GeofenceUiState())
+    val state: State<GeofenceUiState> = _state
 
-    // Selected location from map picker
-    var selectedLatLng = mutableStateOf<Pair<Double, Double>?>(null)
-        private set
+    private val _selectedLatLng = mutableStateOf<Pair<Double, Double>?>(null)
+    val selectedLatLng: State<Pair<Double, Double>?> = _selectedLatLng
 
-    // --- Text field changes ---
-    fun onLatChange(v: String) {
-        state.value = state.value.copy(latitude = v, error = null)
-        val lat = v.toDoubleOrNull()
-        val lng = state.value.longitude.toDoubleOrNull()
-        if (lat != null && lng != null) selectedLatLng.value = lat to lng
+    fun onLatChange(value: String) {
+        _state.value = _state.value.copy(latitude = value, error = null)
     }
 
-    fun onLngChange(v: String) {
-        state.value = state.value.copy(longitude = v, error = null)
-        val lat = state.value.latitude.toDoubleOrNull()
-        val lng = v.toDoubleOrNull()
-        if (lat != null && lng != null) selectedLatLng.value = lat to lng
+    fun onLngChange(value: String) {
+        _state.value = _state.value.copy(longitude = value, error = null)
     }
 
-    // --- Map picker selection ---
+    fun onRadiusChange(value: String) {
+        _state.value = _state.value.copy(radius = value, error = null)
+    }
+
     fun setLatLng(lat: Double, lng: Double) {
-        selectedLatLng.value = lat to lng
-        state.value = state.value.copy(
-            latitude = lat.toString(),
-            longitude = lng.toString(),
-            error = null
-        )
+        _selectedLatLng.value = lat to lng
+        _state.value = _state.value.copy(latitude = lat.toString(), longitude = lng.toString())
     }
 
-    // --- Load existing geofence from repository ---
     fun loadGeofence() {
         viewModelScope.launch {
             try {
-                val geo = repo.loadGeofence() ?: GeofenceModel()
-                state.value = state.value.copy(
-                    latitude = geo.lat.toString(),
-                    longitude = geo.lng.toString(),
-                    error = null
-                )
-                selectedLatLng.value = geo.lat to geo.lng
+                val geo = repo.getGeofence()
+                geo?.let {
+                    _state.value = _state.value.copy(
+                        latitude = it.lat.toString(),
+                        longitude = it.lng.toString(),
+                        radius = it.radius.toString()
+                    )
+                    _selectedLatLng.value = it.lat to it.lng
+                }
             } catch (e: Exception) {
-                state.value = state.value.copy(error = "Failed to load geofence")
+                _state.value = _state.value.copy(error = e.message)
             }
         }
     }
 
-    // --- Save geofence to repository ---
     fun saveGeofence(onSuccess: () -> Unit, onError: (String) -> Unit) {
-        val lat = state.value.latitude.toDoubleOrNull()
-        val lng = state.value.longitude.toDoubleOrNull()
+        val lat = _state.value.latitude.toDoubleOrNull()
+        val lng = _state.value.longitude.toDoubleOrNull()
+        val radius = _state.value.radius.toFloatOrNull() ?: 100f
 
         if (lat == null || lng == null) {
             onError("Invalid coordinates")
@@ -82,8 +75,13 @@ class GeofenceViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-                repo.saveGeofence(GeofenceModel(lat = lat, lng = lng))
-                selectedLatLng.value = lat to lng
+                repo.saveGeofence(
+                    GeofenceModel(
+                        lat = lat,
+                        lng = lng,
+                        radius = radius
+                    )
+                )
                 onSuccess()
             } catch (e: Exception) {
                 onError(e.message ?: "Failed to save geofence")
@@ -91,13 +89,12 @@ class GeofenceViewModel @Inject constructor(
         }
     }
 
-    // --- Delete geofence ---
     fun deleteGeofence(onSuccess: () -> Unit, onError: (String) -> Unit) {
         viewModelScope.launch {
             try {
                 repo.deleteGeofence()
-                state.value = GeofenceUiState() // reset UI fields
-                selectedLatLng.value = null
+                _state.value = GeofenceUiState()
+                _selectedLatLng.value = null
                 onSuccess()
             } catch (e: Exception) {
                 onError(e.message ?: "Failed to delete geofence")

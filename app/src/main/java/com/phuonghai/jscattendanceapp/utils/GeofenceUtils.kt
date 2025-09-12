@@ -1,11 +1,14 @@
 package com.phuonghai.jscattendanceapp.utils
 
+import android.R.attr.action
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.util.Log
 import com.google.android.gms.location.Geofence
-import com.google.android.gms.location.GeofencingRequest
 import com.google.android.gms.location.GeofencingClient
+import com.google.android.gms.location.GeofencingRequest
 import com.google.android.gms.location.LocationServices
 
 object GeofenceUtils {
@@ -37,16 +40,26 @@ object GeofenceUtils {
 
     fun getPendingIntent(context: Context): PendingIntent {
         val intent = Intent(context, GeofenceBroadcastReceiver::class.java).apply {
-            // 🔑 Explicit action expected by Google Play Services
             action = "com.google.android.gms.location.GeofenceTransition"
-            // 🔑 Explicit package for MIUI/other OEMs
             `package` = context.packageName
         }
+
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+        } else {
+            PendingIntent.FLAG_UPDATE_CURRENT
+        }
+
+        Log.d(
+            "GeofenceUtils",
+            "Creating PendingIntent with action=$action, package=${context.packageName}, flags=$flags"
+        )
+
         return PendingIntent.getBroadcast(
             context,
             0,
             intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+            flags
         )
     }
 }

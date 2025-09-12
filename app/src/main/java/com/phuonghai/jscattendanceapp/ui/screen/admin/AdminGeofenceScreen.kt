@@ -25,6 +25,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import kotlinx.coroutines.tasks.await
 import com.google.android.gms.location.Priority
 
+
 @Composable
 fun AdminGeofenceScreen(vm: GeofenceViewModel = hiltViewModel()) {
     val state by vm.state
@@ -69,6 +70,13 @@ fun AdminGeofenceScreen(vm: GeofenceViewModel = hiltViewModel()) {
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                OutlinedTextField(
+                    value = state.radius,
+                    onValueChange = vm::onRadiusChange,
+                    label = { Text("Radius (m)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -80,7 +88,7 @@ fun AdminGeofenceScreen(vm: GeofenceViewModel = hiltViewModel()) {
                 Button(
                     onClick = {
                         vm.saveGeofence(
-                            onSuccess = { scope.launch { snackbarHostState.showSnackbar("Geofence saved!") } },
+                            onSuccess = { scope.launch { snackbarHostState.showSnackbar("✅ Geofence saved!") } },
                             onError = { scope.launch { snackbarHostState.showSnackbar(it) } }
                         )
                     },
@@ -90,7 +98,7 @@ fun AdminGeofenceScreen(vm: GeofenceViewModel = hiltViewModel()) {
                 OutlinedButton(
                     onClick = {
                         vm.deleteGeofence(
-                            onSuccess = { scope.launch { snackbarHostState.showSnackbar("Geofence deleted") } },
+                            onSuccess = { scope.launch { snackbarHostState.showSnackbar("🗑 Geofence deleted") } },
                             onError = { scope.launch { snackbarHostState.showSnackbar(it) } }
                         )
                     },

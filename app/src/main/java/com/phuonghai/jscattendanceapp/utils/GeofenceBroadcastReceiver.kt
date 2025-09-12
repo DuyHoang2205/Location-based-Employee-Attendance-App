@@ -14,11 +14,11 @@ import com.google.android.gms.location.GeofencingEvent
 import com.phuonghai.jscattendanceapp.R
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
 import com.phuonghai.jscattendanceapp.data.model.Status
-import com.phuonghai.jscattendanceapp.di.GeofenceReceiverEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.phuonghai.jscattendanceapp.di.GeofenceReceiverEntryPoint
 
 class GeofenceBroadcastReceiver : BroadcastReceiver() {
 
@@ -64,8 +64,8 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
         }
 
         val message = when (transition) {
-            Geofence.GEOFENCE_TRANSITION_ENTER -> "✅ Check-in successful!"
-            Geofence.GEOFENCE_TRANSITION_EXIT -> "✅ Check-out successful!"
+            Geofence.GEOFENCE_TRANSITION_ENTER -> " Check-in successful!"
+            Geofence.GEOFENCE_TRANSITION_EXIT -> " Check-out successful!"
             else -> "⚠️ Unknown geofence transition"
         }
 
