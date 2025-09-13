@@ -1,4 +1,4 @@
-package com.phuonghai.jscattendanceapp.ui.screen.hr
+package com.phuonghai.jscattendanceapp.ui.screen.employee
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
