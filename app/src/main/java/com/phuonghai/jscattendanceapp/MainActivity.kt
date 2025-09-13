@@ -1,8 +1,10 @@
 package com.phuonghai.jscattendanceapp
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -20,16 +22,29 @@ import com.phuonghai.jscattendanceapp.ui.navigation.AppScaffold
 import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import com.phuonghai.jscattendanceapp.ui.screen.auth.LoginScreen
 import com.phuonghai.jscattendanceapp.ui.screen.auth.SignUpScreen
+import com.phuonghai.jscattendanceapp.utils.ensureGpsEnabled
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @RequiresApi(Build.VERSION_CODES.Q)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MyApp() }
+
+        // 🔹 Only launch the app content if GPS is ON
+        ensureGpsEnabled(this) {
+            setContent { MyApp() }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // 🔹 Re-check every time user comes back (e.g., after turning GPS off)
+        ensureGpsEnabled(this) { /* already enabled → do nothing */ }
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.Q)
 @Composable
 fun MyApp() {
     val navController = rememberNavController()
@@ -43,15 +58,15 @@ fun MyApp() {
         composable("login") { LoginScreen(navController) }
         composable("signup") { SignUpScreen(navController) }
 
-        // Host the whole app shell here (kept your "home" route)
+        // Host the app shell under "home"
         composable("home") {
             val currentUser = auth.currentUser
             if (currentUser != null) {
                 var role by remember { mutableStateOf<UserRole?>(null) }
-                var tried by remember { mutableStateOf(false) } // guard re-fetching
+                var tried by remember { mutableStateOf(false) }
                 val db = FirebaseFirestore.getInstance()
 
-                // Load user role (kept your style; adds a tiny guard + failure fallback)
+                // Load user role
                 LaunchedEffect(currentUser.uid) {
                     if (!tried) {
                         tried = true
@@ -85,7 +100,7 @@ fun MyApp() {
                     )
                 }
             } else {
-                // not signed in → go to login
+                // Not signed in → back to login
                 LaunchedEffect(Unit) {
                     navController.navigate("login") {
                         popUpTo("home") { inclusive = true }

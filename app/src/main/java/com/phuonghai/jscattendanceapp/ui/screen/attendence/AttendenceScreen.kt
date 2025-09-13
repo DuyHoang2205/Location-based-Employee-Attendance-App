@@ -1,6 +1,7 @@
 package com.phuonghai.jscattendanceapp.ui.screen.attendence
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -21,6 +22,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
 import com.phuonghai.jscattendanceapp.utils.GeofenceBroadcastReceiver
@@ -28,6 +31,7 @@ import com.phuonghai.jscattendanceapp.utils.GeofenceService
 import java.text.SimpleDateFormat
 import java.util.*
 
+@SuppressLint("UnrememberedMutableState")
 @RequiresApi(Build.VERSION_CODES.Q)
 @Composable
 fun AttendanceScreen(
@@ -93,7 +97,21 @@ fun AttendanceScreen(
 
 
 
-    // sync local ↔ remote
+        // sync local ↔ remote
+    }
+    val notificationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) {
+            Log.e("AttendanceScreen", "❌ Notifications disabled")
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+
+            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -221,27 +239,57 @@ fun FilterChips(filters: List<String>, selectedFilter: String, onFilterSelected:
 
 private fun runInitialGeofenceCheck(context: Context, viewModel: AttendanceViewModel) {
     val fusedClient = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(context)
+    val firestore = FirebaseFirestore.getInstance()
+
     try {
-        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
+        if (ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
         ) {
-            fusedClient.getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, null)
-                .addOnSuccessListener { loc ->
-                    loc?.let {
-                        val geo = com.phuonghai.jscattendanceapp.data.model.GeofenceModel()
-                        val inside = isInsideGeofence(it.latitude, it.longitude, geo)
-                        if (inside) {
-                            val record = AttendanceRecord(
-                                employeeId = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: "unknown",
-                                timestamp = System.currentTimeMillis(),
-                                latitude = it.latitude,
-                                longitude = it.longitude,
-                                status = com.phuonghai.jscattendanceapp.data.model.Status.CHECK_IN,
-                                note = "Auto check-in at startup"
-                            )
-                            viewModel.addAttendance(record)
-                            Log.d("AttendanceScreen", "✅ Auto check-in at startup")
+            // 1️⃣ Load saved geofence config from Firestore
+            firestore.collection("geofences")
+                .document("default") // 👈 change if you use another docId
+                .get()
+                .addOnSuccessListener { doc ->
+                    if (doc.exists()) {
+                        val geo = com.phuonghai.jscattendanceapp.data.model.GeofenceModel(
+                            lat = doc.getDouble("lat") ?: 0.0,
+                            lng = doc.getDouble("lng") ?: 0.0,
+                            radius = (doc.getDouble("radius") ?: 100.0).toFloat()
+                        )
+
+                        // 2️⃣ Get current location
+                        fusedClient.getCurrentLocation(
+                            com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY,
+                            null
+                        ).addOnSuccessListener { loc ->
+                            loc?.let {
+                                val inside = isInsideGeofence(it.latitude, it.longitude, geo)
+                                if (inside) {
+                                    val record = AttendanceRecord(
+                                        employeeId = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: "unknown",
+                                        timestamp = System.currentTimeMillis(),
+                                        latitude = it.latitude,
+                                        longitude = it.longitude,
+                                        status = com.phuonghai.jscattendanceapp.data.model.Status.CHECK_IN,
+                                        note = "Auto check-in at startup"
+                                    )
+                                    viewModel.addAttendance(record)
+                                    Log.d("AttendanceScreen", "✅ Auto check-in at startup")
+                                } else {
+                                    // 🚨 Out of range
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "You are not within the allowed area for check-in.",
+                                        android.widget.Toast.LENGTH_LONG
+                                    ).show()
+                                    Log.w("AttendanceScreen", "❌ User is outside geofence at startup")
+                                }
+                            }
                         }
+                    } else {
+                        Log.w("AttendanceScreen", "⚠️ No geofence config found in Firestore")
                     }
                 }
         }
