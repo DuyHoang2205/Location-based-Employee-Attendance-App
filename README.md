@@ -91,11 +91,47 @@ fun LoginScreen(
 - The UI observes state and calls functions on the ViewModel.
 - No manual ViewModel creation or dependency wiring is needed. 
 ---
+# 🧪 Testing
+
+### Unit Testing
+- Business logic such as validation and utils are covered with JUnit tests.
+- Example: `AttendanceValidatorTest.kt` validates employee IDs, coordinates, and accuracy.
+
+### UI Testing
+As required, we implemented **Jetpack Compose UI tests** to verify core workflows:
+
+1. **LoginScreenTest**
+   - Enters invalid credentials (`invalid-email`, `12345`)
+   - Presses Login
+   - Verifies Firebase error message `"The email address is badly formatted."` is displayed.
+   - ✅ Covers **form submission** and error feedback.
+
+2. **SettingScreenTest**
+   - Logs in with test account → opens burger menu → navigates to Settings
+   - Edits Name & Email → presses Save
+   - Verifies Snackbar `"Saved"` is shown
+   - ✅ Covers **navigation flow** and updating profile data.
+
+3. **AttendanceReportScreenTest** (Admin/HR role only)
+   - Logs in as HR/Admin test account → navigates to Reports
+   - Verifies that summary block (`Summary`, `Present:`, `Absent:`, `Late:`) is displayed
+   - ✅ Covers **list rendering** and HR reporting flow.
+
+📌 **Result:** The requirement (“At least 1 meaningful Compose UI test”) was exceeded — we delivered 3 complete UI tests covering **form submission, navigation flow, and list rendering.**
+
+---
+
 # Dependencies
  * What I haven't add!
 
 **UI dependencies**
  - Please add UI or Compose dependencies(I haven't added any yet)
+
+**Testing dependencies (added)**
+ - `androidx.compose.ui:ui-test-junit4`
+ - `androidx.compose.ui:ui-test-manifest`
+ - `com.google.dagger:hilt-android-testing`
+ - `com.google.dagger:hilt-android-compiler` (kapt for androidTest)
  
  ## Backend Dependencies
     - Firebase Firestore ✔️
