@@ -1,13 +1,16 @@
 package com.phuonghai.jscattendanceapp.ui.component.employee.screen
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phuonghai.jscattendanceapp.data.repository.AuthRepository
+import com.phuonghai.jscattendanceapp.ui.theme.ThemePreferences
 import com.phuonghai.jscattendanceapp.utils.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class SettingUiState(
@@ -24,9 +27,17 @@ class SettingViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(SettingUiState())
     val uiState: StateFlow<SettingUiState> = _uiState
 
-    // ✅ Expose current user email for ForgotPassword
     val currentUserEmail: String? = authRepo.getCurrentUserEmail()
 
+    /** Flow for dark mode state */
+    fun darkModeState(context: Context): Flow<Boolean> = ThemePreferences.getDarkMode(context)
+
+    /** Set dark mode preference */
+    fun setDarkMode(context: Context, enabled: Boolean) {
+        viewModelScope.launch { ThemePreferences.setDarkMode(context, enabled) }
+    }
+
+    /** Change user password */
     fun changePassword(currentPassword: String, newPassword: String) {
         _uiState.value = SettingUiState(isLoading = true)
         viewModelScope.launch {
@@ -52,6 +63,7 @@ class SettingViewModel @Inject constructor(
         }
     }
 
+    /** Reset UI message */
     fun resetMessage() {
         _uiState.value = _uiState.value.copy(message = null, success = false)
     }

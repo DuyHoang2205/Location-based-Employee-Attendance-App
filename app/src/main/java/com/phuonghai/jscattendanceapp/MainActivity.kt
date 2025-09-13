@@ -13,6 +13,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -22,6 +23,8 @@ import com.phuonghai.jscattendanceapp.ui.navigation.AppScaffold
 import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import com.phuonghai.jscattendanceapp.ui.screen.auth.LoginScreen
 import com.phuonghai.jscattendanceapp.ui.screen.auth.SignUpScreen
+import com.phuonghai.jscattendanceapp.ui.theme.AppTheme
+import com.phuonghai.jscattendanceapp.ui.theme.ThemeViewModel
 import com.phuonghai.jscattendanceapp.utils.ensureGpsEnabled
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -51,66 +54,68 @@ fun MyApp() {
     val auth = FirebaseAuth.getInstance()
     val startDestination = if (auth.currentUser != null) "home" else "login"
 
-    NavHost(
-        navController = navController,
-        startDestination = startDestination
-    ) {
-        composable("login") { LoginScreen(navController) }
-        composable("signup") { SignUpScreen(navController) }
+    // ⚡ ThemeViewModel (handles dark mode)
+    val themeViewModel: ThemeViewModel = hiltViewModel()
+    val isDarkMode by themeViewModel.isDarkMode.collectAsState(initial = false)
 
-        // Host the app shell under "home"
-        composable("home") {
-            val currentUser = auth.currentUser
-            if (currentUser != null) {
-                var role by remember { mutableStateOf<UserRole?>(null) }
-                var tried by remember { mutableStateOf(false) }
-                val db = FirebaseFirestore.getInstance()
+    AppTheme(darkTheme = isDarkMode) {
+        NavHost(
+            navController = navController,
+            startDestination = startDestination
+        ) {
+            composable("login") { LoginScreen(navController) }
+            composable("signup") { SignUpScreen(navController) }
 
-                // Load user role
-                LaunchedEffect(currentUser.uid) {
-                    if (!tried) {
-                        tried = true
-                        db.collection("users")
-                            .document(currentUser.uid)
-                            .get()
-                            .addOnSuccessListener { doc ->
-                                val roleStr = (doc.getString("role") ?: "EMPLOYEE").uppercase()
-                                role = when (roleStr) {
-                                    "ADMIN" -> UserRole.ADMIN
-                                    "HR" -> UserRole.HR
-                                    else -> UserRole.EMPLOYEE
+            composable("home") {
+                val currentUser = auth.currentUser
+                if (currentUser != null) {
+                    var role by remember { mutableStateOf<UserRole?>(null) }
+                    var tried by remember { mutableStateOf(false) }
+                    val db = FirebaseFirestore.getInstance()
+
+                    LaunchedEffect(currentUser.uid) {
+                        if (!tried) {
+                            tried = true
+                            db.collection("users")
+                                .document(currentUser.uid)
+                                .get()
+                                .addOnSuccessListener { doc ->
+                                    val roleStr = (doc.getString("role") ?: "EMPLOYEE").uppercase()
+                                    role = when (roleStr) {
+                                        "ADMIN" -> UserRole.ADMIN
+                                        "HR" -> UserRole.HR
+                                        else -> UserRole.EMPLOYEE
+                                    }
+                                }
+                                .addOnFailureListener {
+                                    role = UserRole.EMPLOYEE
+                                }
+                        }
+                    }
+
+                    when (val r = role) {
+                        null -> LoadingScreen()
+                        else -> AppScaffold(
+                            role = r,
+                            onLogout = {
+                                auth.signOut()
+                                navController.navigate("login") {
+                                    popUpTo("home") { inclusive = true }
                                 }
                             }
-                            .addOnFailureListener {
-                                role = UserRole.EMPLOYEE // safe fallback
-                            }
+                        )
                     }
-                }
-
-                when (val r = role) {
-                    null -> LoadingScreen()
-                    else -> AppScaffold(
-                        role = r,
-                        onLogout = {
-                            auth.signOut()
-                            navController.navigate("login") {
-                                popUpTo("home") { inclusive = true }
-                            }
+                } else {
+                    LaunchedEffect(Unit) {
+                        navController.navigate("login") {
+                            popUpTo("home") { inclusive = true }
                         }
-                    )
-                }
-            } else {
-                // Not signed in → back to login
-                LaunchedEffect(Unit) {
-                    navController.navigate("login") {
-                        popUpTo("home") { inclusive = true }
                     }
                 }
             }
         }
     }
 }
-
 @Composable
 private fun LoadingScreen() {
     Scaffold { padding ->
