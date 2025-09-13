@@ -41,14 +41,7 @@ fun ProfileScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ){
         Avatar()
-        ProfileCard(
-            user = state.user,
-            {viewModel.updateUserName(it)},
-            {viewModel.updateUserEmail(it)}
-        )
-        SaveChangesButton(
-            onSave = {}
-        )
+        ProfileCard(user = state.user)
     }
 }
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,9 +58,7 @@ fun Avatar()
 
 @Composable
 fun ProfileCard(
-    user: User?,
-    onNameChange: (String) -> Unit,
-    onEmailChange: (String) -> Unit
+    user: User?
 )
 {
     if (user == null)
@@ -89,24 +80,20 @@ fun ProfileCard(
                 .padding(16.dp)
         ) {
             Text(
-                text = "Username:",
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
-            )
-            OutlinedTextField(
-                value = user.name,
-                onValueChange = onNameChange,
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Text(
                 text = "Name:",
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
             )
-            OutlinedTextField(
-                value = user.email,
-                onValueChange = onEmailChange,
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+            Text(
+                text = user.name,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Text(
+                text = "Email:",
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+            )
+            Text(
+                text = user.email,
+                style = MaterialTheme.typography.bodyLarge
             )
             Text(
                 text = "Role:",
@@ -117,15 +104,5 @@ fun ProfileCard(
                 style = MaterialTheme.typography.bodyLarge
             )
         }
-    }
-}
-
-@Composable
-fun SaveChangesButton(
-    onSave: () -> Unit
-)
-{
-    Button(onClick = onSave) {
-        Text("Save Changes")
     }
 }

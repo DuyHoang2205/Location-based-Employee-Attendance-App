@@ -36,22 +36,21 @@ class ProfileViewModel @Inject constructor(
             }
         }
     }
-    fun updateUserName(newName: String) {
-        uiState = uiState.copy(
-            user = uiState.user?.copy(name = newName)
-        )
-    }
+//    fun updateUserName(newName: String) {
+//        uiState = uiState.copy(
+//            user = uiState.user?.copy(name = newName)
+//        )
+//    }
+//
+//    fun updateUserEmail(newEmail: String) {
+//        uiState = uiState.copy(
+//            user = uiState.user?.copy(email = newEmail)
+//        )
+//    }
 
-    fun updateUserEmail(newEmail: String) {
-        uiState = uiState.copy(
-            user = uiState.user?.copy(email = newEmail)
-        )
-    }
-
-    fun saveUserChanges()
-    {
-
-    }
+//    fun saveUserChanges()
+//    {
+//    }
 }
 
 data class ProfileUiState(

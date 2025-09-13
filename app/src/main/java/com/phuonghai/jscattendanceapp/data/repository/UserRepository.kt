@@ -22,9 +22,5 @@ class UserRepository @Inject constructor(
 
     suspend fun updateCurrentUser(user : User)
     {
-        firestore.collection("users")
-            .document(user.uid)
-            .set(user)
-            .await()
     }
 }
