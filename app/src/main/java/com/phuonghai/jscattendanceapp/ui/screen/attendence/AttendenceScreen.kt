@@ -21,8 +21,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
 import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
+import com.phuonghai.jscattendanceapp.ui.navigation.AppScreen
 import com.phuonghai.jscattendanceapp.utils.GeofenceBroadcastReceiver
 import com.phuonghai.jscattendanceapp.utils.GeofenceService
 import java.text.SimpleDateFormat
@@ -31,6 +33,7 @@ import java.util.*
 @RequiresApi(Build.VERSION_CODES.Q)
 @Composable
 fun AttendanceScreen(
+    navController: NavController,
     viewModel: AttendanceViewModel = hiltViewModel()
 ) {
     val records by viewModel.records.collectAsState()
@@ -140,6 +143,14 @@ fun AttendanceScreen(
             }, modifier = Modifier.weight(1f)) {
                 Text(if (isServiceRunning) "Stop Geofence" else "Start Geofence")
             }
+
+            Button(
+                onClick = { navController.navigate(AppScreen.FaceAttendance.route) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Check-in with Face")
+            }
+
 
             OutlinedButton(
                 onClick = { viewModel.clearAll() },

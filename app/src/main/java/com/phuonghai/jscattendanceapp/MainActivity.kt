@@ -1,8 +1,10 @@
 package com.phuonghai.jscattendanceapp
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,17 +21,22 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.ui.navigation.AppScaffold
 import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import com.phuonghai.jscattendanceapp.ui.screen.auth.LoginScreen
+import com.phuonghai.jscattendanceapp.ui.screen.faceid.RegisterFaceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.auth.SignUpScreen
+import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceAttendanceScreen
+import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceLoginScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { MyApp() }
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MyApp() {
     val navController = rememberNavController()
@@ -40,6 +47,23 @@ fun MyApp() {
         navController = navController,
         startDestination = startDestination
     ) {
+        composable("register_face") {
+            RegisterFaceScreen(onRegistered = { navController.popBackStack() })
+        }
+
+        composable("face_login") {
+            FaceLoginScreen { uid ->
+                // ✅ navigate to home after face login
+                navController.navigate("home") {
+                    popUpTo("login") { inclusive = true }
+                }
+            }
+        }
+
+        composable("face_attendance") {
+            FaceAttendanceScreen(navController = navController)
+        }
+
         composable("login") { LoginScreen(navController) }
         composable("signup") { SignUpScreen(navController) }
 

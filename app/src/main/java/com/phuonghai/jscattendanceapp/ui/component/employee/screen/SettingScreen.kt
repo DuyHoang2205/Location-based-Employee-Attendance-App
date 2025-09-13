@@ -6,11 +6,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import kotlinx.coroutines.launch
 
 @Composable
 fun SettingScreen(
+    navController: NavController,
     role: UserRole = UserRole.ADMIN,
     onOpenGeofence: () -> Unit = {},
     onOpenChangePassword: () -> Unit = {},
@@ -56,13 +58,19 @@ fun SettingScreen(
 
                     Button(
                         onClick = {
-                            // placeholder save – wire to backend or DataStore later
                             scope.launch { snackbar.showSnackbar("Saved") }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Save") }
-                }
 
+                    // ✅ Register Face ID button
+                    Button(
+                        onClick = { navController.navigate("register_face") },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Register Face ID")
+                    }
+                }
             }
         }
     }

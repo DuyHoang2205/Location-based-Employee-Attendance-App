@@ -32,10 +32,12 @@ import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminGeofenceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.dashboard.HRDashboardScreen
+import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceAttendanceScreen
+import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceLoginScreen
 import com.phuonghai.jscattendanceapp.ui.screen.hr.HRHomeScreen
+import com.phuonghai.jscattendanceapp.ui.screen.faceid.RegisterFaceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
 import kotlinx.coroutines.launch
-import androidx.compose.material3.Text as M3Text
 
 @RequiresApi(Build.VERSION_CODES.Q)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -114,8 +116,8 @@ fun AppScaffold(
 
                 // Common / existing
                 composable(AppScreen.Profile.route) { ProfileScreen() }
-                composable(AppScreen.Attendance.route) { AttendanceScreen() }
-                composable(AppScreen.Settings.route) { SettingScreen() }
+                composable(AppScreen.Attendance.route) { AttendanceScreen(navController = navController) }
+                composable(AppScreen.Settings.route) { SettingScreen(navController = navController) }
 
                 // HR routes
                 //composable(AppScreen.HRDashboard.route) { HRDashboardContent() }
@@ -135,6 +137,27 @@ fun AppScaffold(
                     )
                 }
 
+                //Face ID Attendance
+                composable(AppScreen.FaceLogin.route) {
+                    FaceLoginScreen(
+                        onLoginSuccess = { uid ->
+                            // ✅ After login, go straight to Home
+                            navController.navigate("home") {
+                                popUpTo("login") { inclusive = true }
+                            }
+                        }
+                    )
+                }
+
+                composable("face_attendance") { FaceAttendanceScreen(navController) }
+                composable("register_face") {
+                    RegisterFaceScreen(
+                        onRegistered = {
+                            // After successful registration, go back to Settings/Profile
+                            navController.popBackStack(AppScreen.Settings.route, false)
+                        }
+                    )
+                }
             }
         }
     }

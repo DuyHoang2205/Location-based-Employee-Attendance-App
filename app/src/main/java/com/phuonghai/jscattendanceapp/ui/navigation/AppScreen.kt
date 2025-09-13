@@ -66,6 +66,20 @@ sealed class AppScreen(
         icon = Icons.Outlined.Assessment,
         visibleTo = setOf(UserRole.HR)
     )
+
+    data object FaceLogin : AppScreen(
+        route = "face_login",
+        title = "Face Login",
+        icon = Icons.Outlined.Face, // requires material-icons-extended
+        visibleTo = emptySet() // not shown in drawer
+    )
+
+    data object FaceAttendance : AppScreen(
+        route = "face_attendance",
+        title = "Face Attendance",
+        icon = Icons.Outlined.Face,
+        visibleTo = emptySet() // only launched via AttendanceScreen button
+    )
 }
 
 val AllScreens = listOf(
@@ -79,5 +93,8 @@ val AllScreens = listOf(
     AppScreen.Reports,
     //Admin
     AppScreen.AdminDashboard,
-    AppScreen.AdminGeofence
+    AppScreen.AdminGeofence,
+    //Face features
+    AppScreen.FaceLogin,
+    AppScreen.FaceAttendance
 )
