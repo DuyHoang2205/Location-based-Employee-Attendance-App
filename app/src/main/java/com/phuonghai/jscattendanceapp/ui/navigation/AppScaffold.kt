@@ -32,11 +32,11 @@ import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminGeofenceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.dashboard.HRDashboardScreen
-import com.phuonghai.jscattendanceapp.ui.screen.hr.HRHomeScreen
+import com.phuonghai.jscattendanceapp.ui.screen.employee.AttendanceHistoryScreen
+import com.phuonghai.jscattendanceapp.ui.screen.employee.EmployeeHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
 import kotlinx.coroutines.launch
-import androidx.compose.material3.Text as M3Text
-
+import com.phuonghai.jscattendanceapp.ui.screen.notifications.NotificationsScreen
 @RequiresApi(Build.VERSION_CODES.Q)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -104,7 +104,7 @@ fun AppScaffold(
                         UserRole.ADMIN -> AdminHomeScreen(
                             onOpenGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
                         )
-                        UserRole.HR -> HRHomeScreen(
+                        UserRole.HR -> HRDashboardScreen(
                             onViewReport = { navController.navigate(AppScreen.Reports.route) },
                             onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
                         )
@@ -116,6 +116,10 @@ fun AppScaffold(
                 composable(AppScreen.Profile.route) { ProfileScreen() }
                 composable(AppScreen.Attendance.route) { AttendanceScreen() }
                 composable(AppScreen.Settings.route) { SettingScreen() }
+                composable(AppScreen.Notifications.route) { NotificationsScreen() }
+
+                // EMPLOYEE routes
+                composable(AppScreen.AttendanceHistory.route) { AttendanceHistoryScreen() }
 
                 // HR routes
                 //composable(AppScreen.HRDashboard.route) { HRDashboardContent() }
@@ -134,6 +138,7 @@ fun AppScaffold(
                        // onGenerateReport = {  navController.navigate (AppScreen.Reports.route) }
                     )
                 }
+                composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() }
 
             }
         }

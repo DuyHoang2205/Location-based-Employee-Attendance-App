@@ -136,7 +136,7 @@ fun AttendanceScreen(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        Text("Attendance", style = MaterialTheme.typography.titleLarge)
+//        Text("Attendance", style = MaterialTheme.typography.titleLarge)
 
         OutlinedTextField(
             value = searchText,

@@ -47,7 +47,6 @@ fun SettingScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("Settings", style = MaterialTheme.typography.headlineSmall)
 
             // --- Change Password Block ---
             Card(

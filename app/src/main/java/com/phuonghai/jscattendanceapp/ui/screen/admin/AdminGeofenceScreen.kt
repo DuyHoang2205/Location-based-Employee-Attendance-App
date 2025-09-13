@@ -44,7 +44,6 @@ fun AdminGeofenceScreen(vm: GeofenceViewModel = hiltViewModel()) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Manage Geo-Fence", style = MaterialTheme.typography.headlineSmall)
 
             // Toggle Map/Text Input
             Button(onClick = { showMap = !showMap }) {

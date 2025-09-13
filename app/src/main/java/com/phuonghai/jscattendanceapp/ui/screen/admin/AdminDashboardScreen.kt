@@ -19,7 +19,6 @@ fun AdminDashboardScreen(
     onAdminSettings: () -> Unit = {}
 ) {
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Admin Dashboard", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(12.dp))
 
 
@@ -34,12 +33,6 @@ fun AdminDashboardScreen(
 
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            AdminActionMini(
-                title = "Users",
-                icon = Icons.Outlined.People,
-                onClick = onUsers,
-                modifier = Modifier.weight(1f)
-            )
             AdminActionMini(
                 title = "Admin Settings",
                 icon = Icons.Outlined.Settings,

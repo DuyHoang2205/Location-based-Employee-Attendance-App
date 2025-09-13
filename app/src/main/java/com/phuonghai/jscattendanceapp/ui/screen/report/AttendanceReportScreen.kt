@@ -57,7 +57,7 @@ fun AttendanceReportScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // --- Header ---
-        Text("HR Attendance Report", style = MaterialTheme.typography.headlineSmall)
+//        Text("HR Attendance Report", style = MaterialTheme.typography.headlineSmall)
 
         // --- Date Selector ---
         Row(
