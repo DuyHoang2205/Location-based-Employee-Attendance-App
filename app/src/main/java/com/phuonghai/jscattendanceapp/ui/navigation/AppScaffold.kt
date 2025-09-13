@@ -93,6 +93,7 @@ fun AppScaffold(
                 composable(AppScreen.Attendance.route) { AttendanceScreen() }
                 composable(AppScreen.Settings.route) { SettingScreen() }
 
+
                 // HR
                 composable(AppScreen.HRDashboard.route) {
                     if (role == UserRole.HR) {
@@ -106,15 +107,18 @@ fun AppScaffold(
                     if (role == UserRole.HR) AttendanceReportScreen()
                 }
 
+
                 // Admin (and shared)
                 composable(AppScreen.AdminDashboard.route) {
                     if (role == UserRole.ADMIN) {
                         AdminDashboardScreen(
-                            onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
+                            onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) },
+                            onAdminSettings = { navController.navigate(AppScreen.Settings.route) },
                         )
                     }
                 }
                 composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() }
+
             }
         }
     }

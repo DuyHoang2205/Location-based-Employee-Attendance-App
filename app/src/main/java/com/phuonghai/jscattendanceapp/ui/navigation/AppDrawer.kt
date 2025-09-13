@@ -27,7 +27,7 @@ fun AppDrawer(
         AppScreen.AdminDashboard.route,
         AppScreen.AdminGeofence.route,
         AppScreen.Profile.route,
-        AppScreen.Settings.route
+        AppScreen.Settings.route,
     )
     val employeeOrder = listOf(
         AppScreen.Home.route,

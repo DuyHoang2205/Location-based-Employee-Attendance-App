@@ -28,7 +28,6 @@ fun HRDashboardScreen(
     var showPicker by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
-    // --- Date Picker Dialog ---
     if (showPicker) {
         val pickerState = remember { mutableStateOf(state.summary?.dateMillis ?: System.currentTimeMillis()) }
         val calendar = Calendar.getInstance().apply { timeInMillis = pickerState.value }
@@ -52,7 +51,7 @@ fun HRDashboardScreen(
         Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("HR Dashboard", style = MaterialTheme.typography.headlineSmall)
+//        Text("HR Dashboard", style = MaterialTheme.typography.headlineSmall)
 
         // Attendance summary card
         AttendanceSummaryCardHR(

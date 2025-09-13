@@ -66,6 +66,7 @@ sealed class AppScreen(
         icon = Icons.Outlined.Assessment,
         visibleTo = setOf(UserRole.HR)
     )
+
 }
 
 val AllScreens = listOf(

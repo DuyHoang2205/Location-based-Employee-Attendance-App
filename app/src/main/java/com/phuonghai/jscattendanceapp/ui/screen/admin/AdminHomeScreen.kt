@@ -28,7 +28,6 @@ fun AdminHomeScreen(
         ) {
             Column(Modifier.padding(16.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Manage Geo-Fence Area", style = MaterialTheme.typography.titleMedium)
                     Icon(Icons.Outlined.Place, null)
                 }
                 Spacer(Modifier.height(8.dp))
