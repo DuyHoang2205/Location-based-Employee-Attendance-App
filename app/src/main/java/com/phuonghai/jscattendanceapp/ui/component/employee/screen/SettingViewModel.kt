@@ -12,8 +12,8 @@ import javax.inject.Inject
 
 data class SettingUiState(
     val isLoading: Boolean = false,
-    val message: String? = null,
-    val success: Boolean = false
+    val success: Boolean = false,
+    val message: String? = null
 )
 
 @HiltViewModel
@@ -24,18 +24,30 @@ class SettingViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(SettingUiState())
     val uiState: StateFlow<SettingUiState> = _uiState
 
-    fun changePassword(current: String, new: String) {
+    // ✅ Expose current user email for ForgotPassword
+    val currentUserEmail: String? = authRepo.getCurrentUserEmail()
+
+    fun changePassword(currentPassword: String, newPassword: String) {
         _uiState.value = SettingUiState(isLoading = true)
         viewModelScope.launch {
-            when (val result = authRepo.changePassword(current, new)) {
-                is Resource.Success -> _uiState.value = SettingUiState(
-                    success = true,
-                    message = "Password changed successfully"
-                )
-                is Resource.Error -> _uiState.value = SettingUiState(
-                    message = result.message
-                )
-                is Resource.Loading -> _uiState.value = SettingUiState(isLoading = true)
+            when (val result = authRepo.changePassword(currentPassword, newPassword)) {
+                is Resource.Success -> {
+                    _uiState.value = SettingUiState(
+                        isLoading = false,
+                        success = true,
+                        message = "Password updated successfully"
+                    )
+                }
+                is Resource.Error -> {
+                    _uiState.value = SettingUiState(
+                        isLoading = false,
+                        success = false,
+                        message = result.message ?: "Failed to change password"
+                    )
+                }
+                is Resource.Loading -> {
+                    _uiState.value = SettingUiState(isLoading = true)
+                }
             }
         }
     }

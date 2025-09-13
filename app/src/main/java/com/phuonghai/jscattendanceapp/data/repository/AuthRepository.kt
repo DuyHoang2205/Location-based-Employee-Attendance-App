@@ -91,4 +91,15 @@ class AuthRepository @Inject constructor(
             Resource.Error(e.message ?: "Password change failed", e)
         }
     }
+    fun getCurrentUserEmail(): String? {
+        return auth.currentUser?.email
+    }
+    suspend fun sendPasswordResetEmail(email: String): Resource<Unit> {
+        return try {
+            auth.sendPasswordResetEmail(email).await()
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Failed to send reset email", e)
+        }
+    }
 }
