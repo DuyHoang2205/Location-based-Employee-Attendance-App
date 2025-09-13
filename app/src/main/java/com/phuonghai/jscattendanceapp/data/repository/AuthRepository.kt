@@ -1,5 +1,6 @@
 package com.phuonghai.jscattendanceapp.data.repository
 
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.data.model.User
@@ -73,5 +74,21 @@ class AuthRepository @Inject constructor(
     /** 🔑 Simple helper to get logged-in UID */
     fun getCurrentUserId(): String? {
         return auth.currentUser?.uid
+    }
+    suspend fun changePassword(currentPassword: String, newPassword: String): Resource<Unit> {
+        val user = auth.currentUser ?: return Resource.Error("No user logged in")
+        val email = user.email ?: return Resource.Error("Email not found")
+
+        return try {
+            // Reauthenticate first
+            val credential = EmailAuthProvider.getCredential(email, currentPassword)
+            user.reauthenticate(credential).await()
+
+            // Update password
+            user.updatePassword(newPassword).await()
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Password change failed", e)
+        }
     }
 }
