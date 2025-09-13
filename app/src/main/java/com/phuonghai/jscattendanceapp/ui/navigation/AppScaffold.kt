@@ -33,7 +33,7 @@ import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.dashboard.HRDashboardScreen
 import com.phuonghai.jscattendanceapp.ui.screen.employee.AttendanceHistoryScreen
-import com.phuonghai.jscattendanceapp.ui.screen.hr.EmployeeHomeScreen
+import com.phuonghai.jscattendanceapp.ui.screen.employee.EmployeeHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
 import kotlinx.coroutines.launch
 import com.phuonghai.jscattendanceapp.ui.screen.notifications.NotificationsScreen
