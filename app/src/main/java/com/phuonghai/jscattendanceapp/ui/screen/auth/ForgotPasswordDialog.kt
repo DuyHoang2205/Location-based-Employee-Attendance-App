@@ -30,41 +30,66 @@ fun ForgotPasswordDialog(
 ) {
     var inputEmail by remember { mutableStateOf(email) }
     val state by vm.uiState.collectAsState()
-    val scope = rememberCoroutineScope()
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Reset Password") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Enter your email to receive a password reset link.")
-                OutlinedTextField(
-                    value = inputEmail,
-                    onValueChange = { inputEmail = it },
-                    label = { Text("Email") },
-                    singleLine = true
-                )
+    // 🔹 Local state to show success popup
+    var showSuccess by remember { mutableStateOf(false) }
 
-                if (state.isLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
-        },
-        confirmButton = {
-            Button(onClick = {
-                if (inputEmail.isNotBlank()) {
-                    vm.sendResetEmail(inputEmail)
+    // 🔹 Main dialog
+    if (!showSuccess) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text("Reset Password") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Enter your email to receive a password reset link.")
+                    OutlinedTextField(
+                        value = inputEmail,
+                        onValueChange = { inputEmail = it },
+                        label = { Text("Email") },
+                        singleLine = true
+                    )
+
+                    if (state.isLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
-            }) { Text("Send") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-        }
-    )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    if (inputEmail.isNotBlank()) {
+                        vm.sendResetEmail(inputEmail)
+                    }
+                }) { Text("Send") }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
+        )
+    }
 
-    // Show success/error message
+    // 🔹 Success dialog
+    if (showSuccess) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text("Email Sent") },
+            text = {
+                Text(
+                    "We’ve sent a password reset link to $inputEmail.\n\n" +
+                            "⚠️ Please check your inbox and spam/junk folder."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = onDismiss) { Text("OK") }
+            }
+        )
+    }
+
+    // 🔹 Handle messages from ViewModel
     LaunchedEffect(state.message, state.success) {
-        state.message?.let {
-            scope.launch { /* show snackbar or toast */ }
-            if (state.success) onDismiss()
+        if (state.success) {
+            showSuccess = true
+            vm.resetMessage()
+        } else if (state.message != null) {
+            // error – you can show a Toast or Snackbar
+            showSuccess = false
             vm.resetMessage()
         }
     }
