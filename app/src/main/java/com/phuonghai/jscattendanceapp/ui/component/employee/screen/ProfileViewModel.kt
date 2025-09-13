@@ -3,12 +3,8 @@ package com.phuonghai.jscattendanceapp.ui.component.employee.screen
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.data.model.User
 import com.phuonghai.jscattendanceapp.data.repository.UserRepository
-import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
-import com.phuonghai.jscattendanceapp.ui.screen.dashboard.AttendanceSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
