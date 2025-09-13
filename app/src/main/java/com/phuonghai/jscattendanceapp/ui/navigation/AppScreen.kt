@@ -66,6 +66,13 @@ sealed class AppScreen(
         icon = Icons.Outlined.Assessment,
         visibleTo = setOf(UserRole.HR)
     )
+    data object Notifications : AppScreen(
+        route = "notifications",
+        title = "Notifications",
+        icon = Icons.Outlined.Notifications,
+        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR, UserRole.ADMIN)
+    )
+
 
 }
 
@@ -78,6 +85,7 @@ val AllScreens = listOf(
     AppScreen.Attendance,
     AppScreen.Reports,
     AppScreen.Profile,
+    AppScreen.Notifications,
     AppScreen.Settings,
 
 )

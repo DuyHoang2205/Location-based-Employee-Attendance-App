@@ -24,7 +24,7 @@ import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.dashboard.HRDashboardScreen
 import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
 import kotlinx.coroutines.launch
-
+import com.phuonghai.jscattendanceapp.ui.screen.notifications.NotificationsScreen
 @RequiresApi(Build.VERSION_CODES.Q)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,7 +92,7 @@ fun AppScaffold(
                 composable(AppScreen.Profile.route) { ProfileScreen() }
                 composable(AppScreen.Attendance.route) { AttendanceScreen() }
                 composable(AppScreen.Settings.route) { SettingScreen() }
-
+                composable(AppScreen.Notifications.route) { NotificationsScreen() }
 
                 // HR
                 composable(AppScreen.HRDashboard.route) {
@@ -101,6 +101,7 @@ fun AppScaffold(
                             onViewReport = { navController.navigate(AppScreen.Reports.route) },
                             onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
                         )
+
                     }
                 }
                 composable(AppScreen.Reports.route) {
