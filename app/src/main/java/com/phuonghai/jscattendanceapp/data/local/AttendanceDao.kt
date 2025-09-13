@@ -3,17 +3,33 @@ package com.phuonghai.jscattendanceapp.data.local
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AttendanceDao {
-    @Insert
-    suspend fun insertRecord(record: AttendanceEntity)
+
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun insertRecord(record: AttendanceRecord): Long
 
     @Query("SELECT * FROM attendance_records ORDER BY timestamp DESC")
-    fun getAllRecords(): Flow<List<AttendanceEntity>>
+    fun getAllRecords(): Flow<List<AttendanceRecord>>
+
+    @Query("SELECT * FROM attendance_records WHERE employeeId = :uid ORDER BY timestamp DESC")
+    fun getRecordsForUser(uid: String): Flow<List<AttendanceRecord>>
 
     @Query("DELETE FROM attendance_records")
     suspend fun clearAll()
-    //TO DO: DECIDE functions
+
+    @Query("SELECT * FROM attendance_records WHERE isSynced = 0")
+    suspend fun getUnsyncedRecords(): List<AttendanceRecord>
+
+    @Query("UPDATE attendance_records SET isSynced = 1 WHERE docId = :id")
+    suspend fun updateRecordSynced(id: Int)
+
+    @Query("UPDATE attendance_records SET isSynced = 1 WHERE docId = :docId")
+    suspend fun updateRecordSyncedByDocId(docId: String)
+    @Query("SELECT * FROM attendance_records WHERE employeeId = :employeeId AND timestamp >= :startOfDay AND timestamp <= :endOfDay ORDER BY timestamp DESC")
+    fun getRecordsForEmployeeBetween(employeeId: String, startOfDay: Long, endOfDay: Long):
+            Flow<List<AttendanceRecord>>
 }

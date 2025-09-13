@@ -3,7 +3,14 @@ package com.phuonghai.jscattendanceapp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -19,9 +26,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            MyApp()
-        }
+        setContent { MyApp() }
     }
 }
 
@@ -29,7 +34,6 @@ class MainActivity : ComponentActivity() {
 fun MyApp() {
     val navController = rememberNavController()
     val auth = FirebaseAuth.getInstance()
-
     val startDestination = if (auth.currentUser != null) "home" else "login"
 
     NavHost(
@@ -38,31 +42,40 @@ fun MyApp() {
     ) {
         composable("login") { LoginScreen(navController) }
         composable("signup") { SignUpScreen(navController) }
+
+        // Host the whole app shell here (kept your "home" route)
         composable("home") {
             val currentUser = auth.currentUser
             if (currentUser != null) {
                 var role by remember { mutableStateOf<UserRole?>(null) }
+                var tried by remember { mutableStateOf(false) } // guard re-fetching
                 val db = FirebaseFirestore.getInstance()
 
-                // Load user role only once
+                // Load user role (kept your style; adds a tiny guard + failure fallback)
                 LaunchedEffect(currentUser.uid) {
-                    db.collection("users")
-                        .document(currentUser.uid)
-                        .get()
-                        .addOnSuccessListener { doc ->
-                            val roleStr = doc.getString("role") ?: "EMPLOYEE"
-                            role = when (roleStr.uppercase()) {
-                                "HR" -> UserRole.HR
-                                "EMPLOYEE" -> UserRole.EMPLOYEE
-                                "ADMIN" -> UserRole.ADMIN
-                                else -> UserRole.EMPLOYEE
+                    if (!tried) {
+                        tried = true
+                        db.collection("users")
+                            .document(currentUser.uid)
+                            .get()
+                            .addOnSuccessListener { doc ->
+                                val roleStr = (doc.getString("role") ?: "EMPLOYEE").uppercase()
+                                role = when (roleStr) {
+                                    "ADMIN" -> UserRole.ADMIN
+                                    "HR" -> UserRole.HR
+                                    else -> UserRole.EMPLOYEE
+                                }
                             }
-                        }
+                            .addOnFailureListener {
+                                role = UserRole.EMPLOYEE // safe fallback
+                            }
+                    }
                 }
 
-                if (role != null) {
-                    AppScaffold(
-                        role = role!!,
+                when (val r = role) {
+                    null -> LoadingScreen()
+                    else -> AppScaffold(
+                        role = r,
                         onLogout = {
                             auth.signOut()
                             navController.navigate("login") {
@@ -71,8 +84,28 @@ fun MyApp() {
                         }
                     )
                 }
-                // else you could show a Loading UI here
+            } else {
+                // not signed in → go to login
+                LaunchedEffect(Unit) {
+                    navController.navigate("login") {
+                        popUpTo("home") { inclusive = true }
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun LoadingScreen() {
+    Scaffold { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
         }
     }
 }

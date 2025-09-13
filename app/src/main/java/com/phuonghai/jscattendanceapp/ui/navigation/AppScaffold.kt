@@ -1,5 +1,7 @@
 package com.phuonghai.jscattendanceapp.ui.navigation
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
@@ -27,10 +29,15 @@ import com.phuonghai.jscattendanceapp.ui.component.employee.screen.ProfileScreen
 import com.phuonghai.jscattendanceapp.ui.component.employee.screen.SettingScreen
 import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminDashboardScreen
 import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminGeofenceScreen
+import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
+import com.phuonghai.jscattendanceapp.ui.screen.dashboard.HRDashboardScreen
+import com.phuonghai.jscattendanceapp.ui.screen.hr.HRHomeScreen
+import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
 import kotlinx.coroutines.launch
+import androidx.compose.material3.Text as M3Text
 
-
+@RequiresApi(Build.VERSION_CODES.Q)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppScaffold(
@@ -51,11 +58,22 @@ fun AppScaffold(
                 currentRoute = currentRoute,
                 onItemClick = { screen ->
                     scope.launch { drawerState.close() }
-                    if (currentRoute != screen.route) {
-                        navController.navigate(screen.route) {
+
+                    if (currentRoute == screen.route) return@AppDrawer
+
+                    if (screen == AppScreen.Home) {
+                        // Reset stack to Home
+                        navController.navigate(AppScreen.Home.route) {
+                            popUpTo(navController.graph.startDestinationId) { inclusive = true }
                             launchSingleTop = true
-                            popUpTo(navController.graph.startDestinationId) { saveState = true }
-                            restoreState = true
+                            restoreState = false
+                        }
+                    } else {
+                        // Navigate without restoring prior stack
+                        navController.navigate(screen.route) {
+                            popUpTo(navController.graph.startDestinationId) { inclusive = false }
+                            launchSingleTop = true
+                            restoreState = false
                         }
                     }
                 }
@@ -71,9 +89,7 @@ fun AppScaffold(
                         }
                     },
                     title = { Text(titleForRoute(currentRoute, role)) },
-                    actions = {
-                        TextButton(onClick = onLogout) { Text("Logout") }
-                    }
+                    actions = { TextButton(onClick = onLogout) { Text("Logout") } }
                 )
             }
         ) { innerPadding ->
@@ -82,14 +98,43 @@ fun AppScaffold(
                 startDestination = AppScreen.Home.route,
                 modifier = Modifier.padding(innerPadding)
             ) {
-                // Shared/Employee
-                composable(AppScreen.Home.route) { HomeContent() }
+                // HOME: per-role landing
+                composable(AppScreen.Home.route) {
+                    when (role) {
+                        UserRole.ADMIN -> AdminHomeScreen(
+                            onOpenGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
+                        )
+                        UserRole.HR -> HRHomeScreen(
+                            onViewReport = { navController.navigate(AppScreen.Reports.route) },
+                            onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
+                        )
+                        else -> HomeContent()
+                    }
+                }
+
+                // Common / existing
                 composable(AppScreen.Profile.route) { ProfileScreen() }
                 composable(AppScreen.Attendance.route) { AttendanceScreen() }
                 composable(AppScreen.Settings.route) { SettingScreen() }
-                composable(AppScreen.HRDashboard.route) { HRDashboardContent() }
-                composable(AppScreen.AdminDashboard.route) { AdminDashboardScreen() }
-                composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() }
+
+                // HR routes
+                //composable(AppScreen.HRDashboard.route) { HRDashboardContent() }
+                composable(AppScreen.Reports.route) { AttendanceReportScreen() } // <— show your report screen
+
+                // Admin / shared with HR
+                composable(AppScreen.AdminDashboard.route) {
+                    AdminDashboardScreen(
+                        onManageGeofence = {navController.navigate(AppScreen.AdminGeofence.route)}
+                    ) }
+                composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() } // visible to ADMIN + HR
+                composable(AppScreen.HRDashboard.route) {
+                    HRDashboardScreen(
+                        onViewReport = { navController.navigate(AppScreen.Reports.route) },
+                        onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) },
+                       // onGenerateReport = {  navController.navigate (AppScreen.Reports.route) }
+                    )
+                }
+
             }
         }
     }

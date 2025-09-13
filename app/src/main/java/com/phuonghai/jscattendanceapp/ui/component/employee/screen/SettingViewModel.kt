@@ -1,0 +1,58 @@
+package com.phuonghai.jscattendanceapp.ui.component.employee.screen
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.phuonghai.jscattendanceapp.data.repository.AuthRepository
+import com.phuonghai.jscattendanceapp.utils.Resource
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class SettingUiState(
+    val isLoading: Boolean = false,
+    val success: Boolean = false,
+    val message: String? = null
+)
+
+@HiltViewModel
+class SettingViewModel @Inject constructor(
+    private val authRepo: AuthRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(SettingUiState())
+    val uiState: StateFlow<SettingUiState> = _uiState
+
+    // ✅ Expose current user email for ForgotPassword
+    val currentUserEmail: String? = authRepo.getCurrentUserEmail()
+
+    fun changePassword(currentPassword: String, newPassword: String) {
+        _uiState.value = SettingUiState(isLoading = true)
+        viewModelScope.launch {
+            when (val result = authRepo.changePassword(currentPassword, newPassword)) {
+                is Resource.Success -> {
+                    _uiState.value = SettingUiState(
+                        isLoading = false,
+                        success = true,
+                        message = "Password updated successfully"
+                    )
+                }
+                is Resource.Error -> {
+                    _uiState.value = SettingUiState(
+                        isLoading = false,
+                        success = false,
+                        message = result.message ?: "Failed to change password"
+                    )
+                }
+                is Resource.Loading -> {
+                    _uiState.value = SettingUiState(isLoading = true)
+                }
+            }
+        }
+    }
+
+    fun resetMessage() {
+        _uiState.value = _uiState.value.copy(message = null, success = false)
+    }
+}

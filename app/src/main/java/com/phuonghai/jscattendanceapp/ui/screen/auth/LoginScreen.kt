@@ -36,6 +36,8 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     val authState by viewModel.authState.collectAsState()
 
+    var showForgotDialog by remember { mutableStateOf(false) } // dialog state
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -62,6 +64,13 @@ fun LoginScreen(
             visualTransformation = PasswordVisualTransformation()
         )
 
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // --- Forgot password link ---
+        TextButton(onClick = { showForgotDialog = true }) {
+            Text("Forgot Password?")
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(onClick = { viewModel.login(email, password) }) {
@@ -78,16 +87,23 @@ fun LoginScreen(
             is AuthState.Loading -> Text("Loading...")
             is AuthState.Authenticated -> {
                 LaunchedEffect(Unit) {
-                    navController.navigate("home") {
-                        popUpTo("login") { inclusive = true }
-                    }
+                    navController.navigate("home") { popUpTo("login") { inclusive = true } }
                 }
             }
             is AuthState.Error -> {
                 val errorMsg = (authState as AuthState.Error).message
                 Text(errorMsg, color = MaterialTheme.colorScheme.error)
             }
-            else -> {}
+
+            AuthState.Unauthenticated -> {Unit}
         }
+    }
+
+    // --- Forgot Password Dialog ---
+    if (showForgotDialog) {
+        ForgotPasswordDialog(
+            email = email,
+            onDismiss = { showForgotDialog = false }
+        )
     }
 }

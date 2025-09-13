@@ -22,7 +22,9 @@ object DatabaseModule {
             app,
             AppDatabase::class.java,
             "attendance_db"
-        ).build()
+        )
+            .fallbackToDestructiveMigration() // optional for dev
+            .build()
 
     @Provides
     fun provideAttendanceDao(db: AppDatabase): AttendanceDao =
