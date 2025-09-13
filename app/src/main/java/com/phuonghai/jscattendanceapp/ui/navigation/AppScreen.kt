@@ -74,10 +74,18 @@ sealed class AppScreen(
     )
 
 
+
+
+    data object AttendanceHistory : AppScreen(
+        route = "attendance_history",
+        title = "Attendance History",
+        icon = Icons.Outlined.ChecklistRtl,
+        visibleTo = setOf(UserRole.EMPLOYEE)
+    )
 }
 
 val AllScreens = listOf(
-
+    //share
     AppScreen.Home,
     AppScreen.AdminDashboard,
     AppScreen.HRDashboard,
@@ -88,4 +96,9 @@ val AllScreens = listOf(
     AppScreen.Notifications,
     AppScreen.Settings,
 
+    //Admin
+    AppScreen.AdminDashboard,
+    AppScreen.AdminGeofence,
+    //Employee
+    AppScreen.AttendanceHistory
 )

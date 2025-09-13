@@ -5,7 +5,16 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.*
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -20,8 +29,12 @@ import com.phuonghai.jscattendanceapp.ui.component.employee.screen.ProfileScreen
 import com.phuonghai.jscattendanceapp.ui.component.employee.screen.SettingScreen
 import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminDashboardScreen
 import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminGeofenceScreen
+import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.dashboard.HRDashboardScreen
+import com.phuonghai.jscattendanceapp.ui.screen.employee.AttendanceHistoryScreen
+import com.phuonghai.jscattendanceapp.ui.screen.hr.EmployeeHomeScreen
+import com.phuonghai.jscattendanceapp.ui.screen.hr.HRHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
 import kotlinx.coroutines.launch
 import com.phuonghai.jscattendanceapp.ui.screen.notifications.NotificationsScreen
@@ -38,13 +51,6 @@ fun AppScaffold(
     val currentBackStack by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStack?.destination?.route
 
-    // ✅ Start destinations by role
-    val startDestination = when (role) {
-        UserRole.HR -> AppScreen.HRDashboard.route
-        UserRole.ADMIN -> AppScreen.AdminDashboard.route
-        UserRole.EMPLOYEE -> AppScreen.Home.route
-    }
-
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -53,11 +59,23 @@ fun AppScaffold(
                 currentRoute = currentRoute,
                 onItemClick = { screen ->
                     scope.launch { drawerState.close() }
+
                     if (currentRoute == screen.route) return@AppDrawer
-                    navController.navigate(screen.route) {
-                        popUpTo(startDestination) { inclusive = false }
-                        launchSingleTop = true
-                        restoreState = false
+
+                    if (screen == AppScreen.Home) {
+                        // Reset stack to Home
+                        navController.navigate(AppScreen.Home.route) {
+                            popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                            launchSingleTop = true
+                            restoreState = false
+                        }
+                    } else {
+                        // Navigate without restoring prior stack
+                        navController.navigate(screen.route) {
+                            popUpTo(navController.graph.startDestinationId) { inclusive = false }
+                            launchSingleTop = true
+                            restoreState = false
+                        }
                     }
                 }
             )
@@ -78,45 +96,48 @@ fun AppScaffold(
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = startDestination,
+                startDestination = AppScreen.Home.route,
                 modifier = Modifier.padding(innerPadding)
             ) {
-                // Employee Home (only reachable/visible for EMPLOYEE)
+                // HOME: per-role landing
                 composable(AppScreen.Home.route) {
-                    if (role == UserRole.EMPLOYEE) {
-                        Text("Home", modifier = Modifier.padding(16.dp))
+                    when (role) {
+                        UserRole.ADMIN -> AdminHomeScreen(
+                            onOpenGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
+                        )
+                        UserRole.HR -> HRHomeScreen(
+                            onViewReport = { navController.navigate(AppScreen.Reports.route) },
+                            onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
+                        )
+                        else -> HomeContent()
                     }
                 }
 
-                // Common
+                // Common / existing
                 composable(AppScreen.Profile.route) { ProfileScreen() }
                 composable(AppScreen.Attendance.route) { AttendanceScreen() }
                 composable(AppScreen.Settings.route) { SettingScreen() }
                 composable(AppScreen.Notifications.route) { NotificationsScreen() }
 
-                // HR
-                composable(AppScreen.HRDashboard.route) {
-                    if (role == UserRole.HR) {
-                        HRDashboardScreen(
-                            onViewReport = { navController.navigate(AppScreen.Reports.route) },
-                            onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
-                        )
+                // EMPLOYEE routes
+                composable(AppScreen.AttendanceHistory.route) { AttendanceHistoryScreen() }
 
-                    }
-                }
-                composable(AppScreen.Reports.route) {
-                    if (role == UserRole.HR) AttendanceReportScreen()
-                }
+                // HR routes
+                //composable(AppScreen.HRDashboard.route) { HRDashboardContent() }
+                composable(AppScreen.Reports.route) { AttendanceReportScreen() } // <— show your report screen
 
-
-                // Admin (and shared)
+                // Admin / shared with HR
                 composable(AppScreen.AdminDashboard.route) {
-                    if (role == UserRole.ADMIN) {
-                        AdminDashboardScreen(
-                            onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) },
-                            onAdminSettings = { navController.navigate(AppScreen.Settings.route) },
-                        )
-                    }
+                    AdminDashboardScreen(
+                        onManageGeofence = {navController.navigate(AppScreen.AdminGeofence.route)}
+                    ) }
+                composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() } // visible to ADMIN + HR
+                composable(AppScreen.HRDashboard.route) {
+                    HRDashboardScreen(
+                        onViewReport = { navController.navigate(AppScreen.Reports.route) },
+                        onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) },
+                       // onGenerateReport = {  navController.navigate (AppScreen.Reports.route) }
+                    )
                 }
                 composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() }
 
@@ -127,11 +148,27 @@ fun AppScaffold(
 
 @Composable
 private fun titleForRoute(route: String?, role: UserRole): String {
-    val visible = AllScreens.filter { role in it.visibleTo }.distinctBy { it.route }
+    val visible = AllScreens.filter { role in it.visibleTo }
     return visible.firstOrNull { it.route == route }?.title
         ?: when (role) {
             UserRole.HR -> "HR"
             UserRole.ADMIN -> "Admin"
             UserRole.EMPLOYEE -> "Employee"
         }
+}
+
+@Composable private fun HomeContent() {
+    Text("Home", modifier = Modifier.padding(16.dp))
+}
+
+@Composable private fun HRDashboardContent() {
+    Text("HR Dashboard", modifier = Modifier.padding(16.dp))
+}
+
+@Composable private fun HRStaffContent() {
+    Text("HR Staff", modifier = Modifier.padding(16.dp))
+}
+
+@Composable private fun HRReportsContent() {
+    Text("HR Reports", modifier = Modifier.padding(16.dp))
 }
