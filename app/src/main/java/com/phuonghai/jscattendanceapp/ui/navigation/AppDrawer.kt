@@ -14,7 +14,38 @@ fun AppDrawer(
     currentRoute: String?,
     onItemClick: (AppScreen) -> Unit,
 ) {
-    val drawerItems = AllScreens.filter { role in it.visibleTo }
+    // Desired orders per role
+    val hrOrder = listOf(
+        AppScreen.HRDashboard.route,
+        AppScreen.Attendance.route,
+        AppScreen.Reports.route,
+        AppScreen.AdminGeofence.route,
+        AppScreen.Profile.route,
+        AppScreen.Settings.route
+    )
+    val adminOrder = listOf(
+        AppScreen.AdminDashboard.route,
+        AppScreen.AdminGeofence.route,
+        AppScreen.Profile.route,
+        AppScreen.Settings.route
+    )
+    val employeeOrder = listOf(
+        AppScreen.Home.route,
+        AppScreen.Attendance.route,
+        AppScreen.Profile.route,
+        AppScreen.Settings.route
+    )
+
+    val order = when (role) {
+        UserRole.HR -> hrOrder
+        UserRole.ADMIN -> adminOrder
+        UserRole.EMPLOYEE -> employeeOrder
+    }
+
+    val drawerItems = AllScreens
+        .filter { role in it.visibleTo }
+        .distinctBy { it.route } // in case of duplicates in AllScreens
+        .sortedBy { order.indexOf(it.route).let { idx -> if (idx >= 0) idx else Int.MAX_VALUE } }
 
     ModalDrawerSheet {
         Column(
@@ -25,7 +56,7 @@ fun AppDrawer(
             val title = when (role) {
                 UserRole.HR -> "HR Menu"
                 UserRole.ADMIN -> "Admin Menu"
-                UserRole.EMPLOYEE -> "Employees Menu"
+                UserRole.EMPLOYEE -> "Employee Menu"
             }
             Text(title, style = MaterialTheme.typography.titleMedium)
         }

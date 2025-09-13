@@ -15,7 +15,7 @@ sealed class AppScreen(
         route = "home_inner",
         title = "Home",
         icon = Icons.Outlined.Home,
-        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR, UserRole.ADMIN)
+        visibleTo = setOf(UserRole.EMPLOYEE)
     )
 
     data object Profile : AppScreen(
@@ -69,15 +69,14 @@ sealed class AppScreen(
 }
 
 val AllScreens = listOf(
-    //share
+
     AppScreen.Home,
-    AppScreen.Profile,
-    AppScreen.Attendance,
-    AppScreen.Settings,
-    //HR
-    AppScreen.HRDashboard,
-    AppScreen.Reports,
-    //Admin
     AppScreen.AdminDashboard,
-    AppScreen.AdminGeofence
+    AppScreen.HRDashboard,
+    AppScreen.AdminGeofence,
+    AppScreen.Attendance,
+    AppScreen.Reports,
+    AppScreen.Profile,
+    AppScreen.Settings,
+
 )
