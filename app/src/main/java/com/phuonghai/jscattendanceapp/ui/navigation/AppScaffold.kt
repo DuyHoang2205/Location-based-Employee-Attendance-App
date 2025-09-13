@@ -34,7 +34,6 @@ import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.dashboard.HRDashboardScreen
 import com.phuonghai.jscattendanceapp.ui.screen.employee.AttendanceHistoryScreen
 import com.phuonghai.jscattendanceapp.ui.screen.hr.EmployeeHomeScreen
-import com.phuonghai.jscattendanceapp.ui.screen.hr.HRHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
 import kotlinx.coroutines.launch
 import com.phuonghai.jscattendanceapp.ui.screen.notifications.NotificationsScreen
@@ -105,7 +104,7 @@ fun AppScaffold(
                         UserRole.ADMIN -> AdminHomeScreen(
                             onOpenGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
                         )
-                        UserRole.HR -> HRHomeScreen(
+                        UserRole.HR -> HRDashboardScreen(
                             onViewReport = { navController.navigate(AppScreen.Reports.route) },
                             onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
                         )

@@ -92,13 +92,9 @@ val AllScreens = listOf(
     AppScreen.AdminGeofence,
     AppScreen.Attendance,
     AppScreen.Reports,
+    AppScreen.AttendanceHistory,
     AppScreen.Profile,
     AppScreen.Notifications,
     AppScreen.Settings,
 
-    //Admin
-    AppScreen.AdminDashboard,
-    AppScreen.AdminGeofence,
-    //Employee
-    AppScreen.AttendanceHistory
 )
