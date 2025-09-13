@@ -71,7 +71,6 @@ fun AppScaffold(
                             restoreState = false
                         }
                     } else {
-                        // Navigate without restoring prior stack
                         navController.navigate(screen.route) {
                             popUpTo(navController.graph.startDestinationId) { inclusive = false }
                             launchSingleTop = true
@@ -114,50 +113,32 @@ fun AppScaffold(
                     }
                 }
 
-                // Common / existing
-                composable(AppScreen.Profile.route) { ProfileScreen() }
+                // Common
+                composable(AppScreen.Profile.route) { ProfileScreen(navController) }
                 composable(AppScreen.Attendance.route) { AttendanceScreen(navController = navController) }
                 composable(AppScreen.Settings.route) { SettingScreen(navController = navController) }
 
-                // HR routes
-                //composable(AppScreen.HRDashboard.route) { HRDashboardContent() }
-                composable(AppScreen.Reports.route) { AttendanceReportScreen() } // <— show your report screen
-
-                // Admin / shared with HR
-                composable(AppScreen.AdminDashboard.route) {
-                    AdminDashboardScreen(
-                        onManageGeofence = {navController.navigate(AppScreen.AdminGeofence.route)}
-                    ) }
-                composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() } // visible to ADMIN + HR
+                // HR
+                composable(AppScreen.Reports.route) { AttendanceReportScreen() }
                 composable(AppScreen.HRDashboard.route) {
                     HRDashboardScreen(
                         onViewReport = { navController.navigate(AppScreen.Reports.route) },
-                        onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) },
-                       // onGenerateReport = {  navController.navigate (AppScreen.Reports.route) }
+                        onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
                     )
                 }
 
-                //Face ID Attendance
-                composable(AppScreen.FaceLogin.route) {
-                    FaceLoginScreen(
-                        onLoginSuccess = { uid ->
-                            // ✅ After login, go straight to Home
-                            navController.navigate("home") {
-                                popUpTo("login") { inclusive = true }
-                            }
-                        }
+                // Admin
+                composable(AppScreen.AdminDashboard.route) {
+                    AdminDashboardScreen(
+                        onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
                     )
                 }
+                composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() }
 
-                composable("face_attendance") { FaceAttendanceScreen(navController) }
-                composable("register_face") {
-                    RegisterFaceScreen(
-                        onRegistered = {
-                            // After successful registration, go back to Settings/Profile
-                            navController.popBackStack(AppScreen.Settings.route, false)
-                        }
-                    )
-                }
+                // Face ID features
+                composable(AppScreen.FaceLogin.route) { FaceLoginScreen(navController) }
+                composable(AppScreen.FaceAttendance.route) { FaceAttendanceScreen(navController) }
+                composable(AppScreen.RegisterFace.route) { RegisterFaceScreen(navController) }
             }
         }
     }
@@ -176,16 +157,4 @@ private fun titleForRoute(route: String?, role: UserRole): String {
 
 @Composable private fun HomeContent() {
     Text("Home", modifier = Modifier.padding(16.dp))
-}
-
-@Composable private fun HRDashboardContent() {
-    Text("HR Dashboard", modifier = Modifier.padding(16.dp))
-}
-
-@Composable private fun HRStaffContent() {
-    Text("HR Staff", modifier = Modifier.padding(16.dp))
-}
-
-@Composable private fun HRReportsContent() {
-    Text("HR Reports", modifier = Modifier.padding(16.dp))
 }

@@ -7,6 +7,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.phuonghai.jscattendanceapp.ui.navigation.AppScreen
 import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import kotlinx.coroutines.launch
 
@@ -38,7 +39,10 @@ fun SettingScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
 
                     OutlinedTextField(
                         value = name,
@@ -63,9 +67,8 @@ fun SettingScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Save") }
 
-                    // ✅ Register Face ID button
                     Button(
-                        onClick = { navController.navigate("register_face") },
+                        onClick = { navController.navigate(AppScreen.RegisterFace.route) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Register Face ID")

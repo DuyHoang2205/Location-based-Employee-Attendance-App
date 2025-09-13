@@ -19,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.ui.navigation.AppScaffold
+import com.phuonghai.jscattendanceapp.ui.navigation.AppScreen
 import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import com.phuonghai.jscattendanceapp.ui.screen.auth.LoginScreen
 import com.phuonghai.jscattendanceapp.ui.screen.faceid.RegisterFaceScreen
@@ -45,37 +46,28 @@ fun MyApp() {
 
     NavHost(
         navController = navController,
-        startDestination = startDestination
+        startDestination = if (auth.currentUser != null) AppScreen.Home.route else "login"
     ) {
-        composable("register_face") {
-            RegisterFaceScreen(onRegistered = { navController.popBackStack() })
+        composable(AppScreen.RegisterFace.route) {
+            RegisterFaceScreen(navController = navController)
         }
-
-        composable("face_login") {
-            FaceLoginScreen { uid ->
-                // ✅ navigate to home after face login
-                navController.navigate("home") {
-                    popUpTo("login") { inclusive = true }
-                }
-            }
+        composable(AppScreen.FaceLogin.route) {
+            FaceLoginScreen(navController)
         }
-
-        composable("face_attendance") {
+        composable(AppScreen.FaceAttendance.route) {
             FaceAttendanceScreen(navController = navController)
         }
 
         composable("login") { LoginScreen(navController) }
         composable("signup") { SignUpScreen(navController) }
 
-        // Host the whole app shell here (kept your "home" route)
-        composable("home") {
+        composable(AppScreen.Home.route) {
             val currentUser = auth.currentUser
             if (currentUser != null) {
                 var role by remember { mutableStateOf<UserRole?>(null) }
-                var tried by remember { mutableStateOf(false) } // guard re-fetching
+                var tried by remember { mutableStateOf(false) }
                 val db = FirebaseFirestore.getInstance()
 
-                // Load user role (kept your style; adds a tiny guard + failure fallback)
                 LaunchedEffect(currentUser.uid) {
                     if (!tried) {
                         tried = true
@@ -91,7 +83,7 @@ fun MyApp() {
                                 }
                             }
                             .addOnFailureListener {
-                                role = UserRole.EMPLOYEE // safe fallback
+                                role = UserRole.EMPLOYEE
                             }
                     }
                 }
@@ -103,16 +95,15 @@ fun MyApp() {
                         onLogout = {
                             auth.signOut()
                             navController.navigate("login") {
-                                popUpTo("home") { inclusive = true }
+                                popUpTo(AppScreen.Home.route) { inclusive = true }
                             }
                         }
                     )
                 }
             } else {
-                // not signed in → go to login
                 LaunchedEffect(Unit) {
                     navController.navigate("login") {
-                        popUpTo("home") { inclusive = true }
+                        popUpTo(AppScreen.Home.route) { inclusive = true }
                     }
                 }
             }

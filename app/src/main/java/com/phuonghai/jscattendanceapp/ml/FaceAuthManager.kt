@@ -1,23 +1,26 @@
 package com.phuonghai.jscattendanceapp.ml
 
-import android.content.Context
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.tasks.await
 import java.nio.ByteBuffer
+import javax.inject.Inject
+import javax.inject.Singleton
 
-object FaceAuthManager {
+@Singleton
+class FaceAuthManager @Inject constructor(
+    private val embeddingUtils: EmbeddingUtils
+) {
+    private val db = FirebaseFirestore.getInstance()
+    private val auth = FirebaseAuth.getInstance()
 
-    suspend fun registerFace(context: Context, faceBuffer: ByteBuffer): Result<Unit> {
+    suspend fun registerFace(faceBuffer: ByteBuffer): Result<Unit> {
         return try {
-            EmbeddingUtils.loadModel(context)
-            val embedding = EmbeddingUtils.getEmbedding(faceBuffer)
-            val uid = FirebaseAuth.getInstance().currentUser?.uid
-                ?: return Result.failure(Exception("Not logged in"))
+            val embedding = embeddingUtils.getEmbedding(faceBuffer)
+            val uid = auth.currentUser?.uid ?: return Result.failure(Exception("Not logged in"))
 
-            val db = FirebaseFirestore.getInstance()
             db.collection("users").document(uid)
                 .set(mapOf("faceEmbedding" to embedding.toList()), SetOptions.merge())
                 .await()
@@ -29,12 +32,9 @@ object FaceAuthManager {
         }
     }
 
-    suspend fun loginWithFace(context: Context, faceBuffer: ByteBuffer): Result<String> {
+    suspend fun loginWithFace(faceBuffer: ByteBuffer): Result<String> {
         return try {
-            EmbeddingUtils.loadModel(context)
-            val embedding = EmbeddingUtils.getEmbedding(faceBuffer)
-
-            val db = FirebaseFirestore.getInstance()
+            val embedding = embeddingUtils.getEmbedding(faceBuffer)
             val snapshot = db.collection("users").get().await()
 
             var bestUid: String? = null
@@ -42,7 +42,7 @@ object FaceAuthManager {
             for (doc in snapshot.documents) {
                 val saved = doc.get("faceEmbedding") as? List<Double> ?: continue
                 val savedArray = saved.map { it.toFloat() }.toFloatArray()
-                val sim = EmbeddingUtils.cosineSimilarity(embedding, savedArray)
+                val sim = embeddingUtils.cosineSimilarity(embedding, savedArray)
                 if (sim > bestScore) {
                     bestScore = sim
                     bestUid = doc.id

@@ -36,6 +36,9 @@ fun CameraPreview(
     val lifecycleOwner = LocalLifecycleOwner.current
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
 
+    // ✅ throttle: only allow one capture every 2s
+    val lastCaptureTime = remember { mutableStateOf(0L) }
+
     AndroidView(
         factory = { ctx ->
             val previewView = PreviewView(ctx).apply {
@@ -58,14 +61,17 @@ fun CameraPreview(
                     .build()
                     .also { analysis ->
                         analysis.setAnalyzer(cameraExecutor) { imageProxy ->
-                            processImageProxy(imageProxy, onFaceCaptured)
+                            processImageProxy(imageProxy, onFaceCaptured, lastCaptureTime)
                         }
                     }
 
                 try {
                     cameraProvider.unbindAll()
                     cameraProvider.bindToLifecycle(
-                        lifecycleOwner, CameraSelector.DEFAULT_FRONT_CAMERA, preview, imageAnalyzer
+                        lifecycleOwner,
+                        CameraSelector.DEFAULT_FRONT_CAMERA,
+                        preview,
+                        imageAnalyzer
                     )
                 } catch (exc: Exception) {
                     Log.e("CameraPreview", "Binding failed", exc)
@@ -81,7 +87,8 @@ fun CameraPreview(
 @OptIn(ExperimentalGetImage::class)
 private fun processImageProxy(
     imageProxy: ImageProxy,
-    onFaceCaptured: (ByteBuffer) -> Unit
+    onFaceCaptured: (ByteBuffer) -> Unit,
+    lastCaptureTime: MutableState<Long>
 ) {
     val mediaImage = imageProxy.image
     if (mediaImage != null) {
@@ -90,19 +97,24 @@ private fun processImageProxy(
         detector.process(image)
             .addOnSuccessListener { faces ->
                 if (faces.isNotEmpty()) {
-                    val face = faces[0]
-                    val bitmap = imageProxy.toBitmap()
+                    val now = System.currentTimeMillis()
+                    if (now - lastCaptureTime.value > 5000) { // ✅ throttle to 1 capture per 2s
+                        lastCaptureTime.value = now
 
-                    // Clamp the bounding box inside the bitmap
-                    val x = face.boundingBox.left.coerceAtLeast(0)
-                    val y = face.boundingBox.top.coerceAtLeast(0)
-                    val w = face.boundingBox.width().coerceAtMost(bitmap.width - x)
-                    val h = face.boundingBox.height().coerceAtMost(bitmap.height - y)
+                        val face = faces[0]
+                        val bitmap = imageProxy.toBitmap()
 
-                    if (w > 0 && h > 0) {
-                        val faceBitmap = Bitmap.createBitmap(bitmap, x, y, w, h)
-                        val buffer = BitmapUtils.preprocess(faceBitmap)
-                        onFaceCaptured(buffer)
+                        // Clamp the bounding box inside the bitmap
+                        val x = face.boundingBox.left.coerceAtLeast(0)
+                        val y = face.boundingBox.top.coerceAtLeast(0)
+                        val w = face.boundingBox.width().coerceAtMost(bitmap.width - x)
+                        val h = face.boundingBox.height().coerceAtMost(bitmap.height - y)
+
+                        if (w > 0 && h > 0) {
+                            val faceBitmap = Bitmap.createBitmap(bitmap, x, y, w, h)
+                            val buffer = BitmapUtils.preprocess(faceBitmap)
+                            onFaceCaptured(buffer)
+                        }
                     }
                 }
             }

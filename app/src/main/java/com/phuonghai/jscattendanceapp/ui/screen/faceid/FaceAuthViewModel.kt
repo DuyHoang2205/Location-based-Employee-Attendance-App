@@ -1,6 +1,5 @@
 package com.phuonghai.jscattendanceapp.ui.screen.faceid
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phuonghai.jscattendanceapp.ml.FaceAuthManager
@@ -14,20 +13,22 @@ import javax.inject.Inject
 sealed class FaceAuthState {
     object Idle : FaceAuthState()
     object Processing : FaceAuthState()
-    data class Success(val message: String) : FaceAuthState()
-    data class Error(val error: String) : FaceAuthState()
+    data class Success(val msg: String) : FaceAuthState()
+    data class Error(val msg: String) : FaceAuthState()
 }
 
 @HiltViewModel
-class FaceAuthViewModel @Inject constructor() : ViewModel() {
+class FaceAuthViewModel @Inject constructor(
+    private val faceAuthManager: FaceAuthManager
+) : ViewModel() {
 
     private val _state = MutableStateFlow<FaceAuthState>(FaceAuthState.Idle)
     val state: StateFlow<FaceAuthState> = _state
 
-    fun registerFace(context: Context, buffer: ByteBuffer) {
+    fun registerFace(buffer: ByteBuffer) {
         _state.value = FaceAuthState.Processing
         viewModelScope.launch {
-            val result = FaceAuthManager.registerFace(context, buffer)
+            val result = faceAuthManager.registerFace(buffer)
             _state.value = result.fold(
                 onSuccess = { FaceAuthState.Success("Face registered ✅") },
                 onFailure = { FaceAuthState.Error("Failed: ${it.message}") }
@@ -35,18 +36,14 @@ class FaceAuthViewModel @Inject constructor() : ViewModel() {
         }
     }
 
-    fun loginWithFace(context: Context, buffer: ByteBuffer) {
+    fun loginWithFace(buffer: ByteBuffer) {
         _state.value = FaceAuthState.Processing
         viewModelScope.launch {
-            val result = FaceAuthManager.loginWithFace(context, buffer)
+            val result = faceAuthManager.loginWithFace(buffer)
             _state.value = result.fold(
                 onSuccess = { uid -> FaceAuthState.Success("Login success ✅ (uid=$uid)") },
                 onFailure = { FaceAuthState.Error("Face not recognized ❌") }
             )
         }
-    }
-
-    fun reset() {
-        _state.value = FaceAuthState.Idle
     }
 }

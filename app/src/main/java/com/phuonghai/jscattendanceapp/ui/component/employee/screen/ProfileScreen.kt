@@ -9,24 +9,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
-import com.phuonghai.jscattendanceapp.ui.screen.faceid.CameraPreview
-import com.phuonghai.jscattendanceapp.ml.FaceAuthManager
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen() {
-    var registering by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
+fun ProfileScreen(
+    navController: NavController
+) {
+    val faceAuthViewModel: com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceAuthViewModel = hiltViewModel()
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Profile") }) }
@@ -45,26 +42,10 @@ fun ProfileScreen() {
             CheckInCard()
             Spacer(Modifier.height(24.dp))
 
-            // ✅ Register Face Button
-            Button(onClick = { registering = true }) {
+            Button(
+                onClick = { navController.navigate("register_face") }
+            ) {
                 Text("Register Face")
-            }
-
-            if (registering) {
-                CameraPreview { buffer ->
-                    scope.launch {
-                        val result = FaceAuthManager.registerFace(context, buffer)
-                        message = result.fold(
-                            onSuccess = { "Face registered ✅" },
-                            onFailure = { "Failed: ${it.message}" }
-                        )
-                        registering = false
-                    }
-                }
-            }
-
-            if (message.isNotEmpty()) {
-                Text(message, color = MaterialTheme.colorScheme.primary)
             }
         }
     }
@@ -89,7 +70,7 @@ fun CheckInCard() {
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = "Work location is detected, would like to check in?",
+                text = "Work location is detected, would you like to check in?",
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 5.dp, bottom = 20.dp)
             )
@@ -116,7 +97,6 @@ fun Avatar() {
     var role by remember { mutableStateOf<UserRole?>(null) }
     var loading by remember { mutableStateOf(true) }
 
-    // Load user info
     LaunchedEffect(Unit) {
         val currentUser = auth.currentUser
         if (currentUser != null) {
@@ -148,7 +128,10 @@ fun Avatar() {
         if (loading) {
             CircularProgressIndicator()
         } else {
-            Text("Username: $username", style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold))
+            Text(
+                "Username: $username",
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+            )
             Text("Email: $email", style = MaterialTheme.typography.bodyLarge)
             Text("Role: ${role?.name ?: "Unknown"}", style = MaterialTheme.typography.bodyLarge)
         }

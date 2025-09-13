@@ -5,14 +5,17 @@ import org.tensorflow.lite.Interpreter
 import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
-import java.nio.ByteOrder
+import javax.inject.Inject
+import javax.inject.Singleton
 
-object EmbeddingUtils {
+@Singleton
+class EmbeddingUtils @Inject constructor(
+    private val context: Context
+) {
     private var interpreter: Interpreter? = null
 
-    fun loadModel(context: Context) {
+    private fun loadModel() {
         if (interpreter != null) return
-
         val assetFileDescriptor = context.assets.openFd("mobilefacenet.tflite")
         val fileInputStream = FileInputStream(assetFileDescriptor.fileDescriptor)
         val fileChannel = fileInputStream.channel
@@ -26,7 +29,8 @@ object EmbeddingUtils {
     }
 
     fun getEmbedding(faceBuffer: ByteBuffer): FloatArray {
-        val embedding = Array(1) { FloatArray(192) } // MobileFaceNet outputs 192-dim embeddings
+        loadModel()
+        val embedding = Array(1) { FloatArray(192) } // MobileFaceNet output
         interpreter?.run(faceBuffer, embedding)
         return embedding[0]
     }
