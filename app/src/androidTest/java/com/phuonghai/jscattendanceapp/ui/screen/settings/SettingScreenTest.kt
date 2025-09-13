@@ -20,16 +20,45 @@ class SettingScreenTest {
     @get:Rule(order = 1)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
+    @OptIn(ExperimentalTestApi::class)
     @Test
-    fun updateNameAndEmail_showsSnackbar() {
-        // Enter new data into Name and Email fields
-        composeTestRule.onNodeWithText("Name").performTextInput("Test User")
-        composeTestRule.onNodeWithText("Email").performTextInput("test@example.com")
+    fun login_thenNavigateToSettings_editAndSave_showsSnackbar() {
+        // ---- Step 1: Login ----
+        composeTestRule.onNodeWithText("Email")
+            .performTextInput("lmao@gmail.com")
+        composeTestRule.onNodeWithText("Password")
+            .performTextInput("Linhga1234!")
+        composeTestRule.onNode(
+            hasText("Login") and hasClickAction()
+        ).performClick()
 
-        // Click Save
+        // Wait until Dashboard/Home loads by looking for burger menu
+        composeTestRule.waitUntilAtLeastOneExists(
+            hasContentDescription("Menu"),
+            timeoutMillis = 10_000
+        )
+
+        // ---- Step 2: Open Drawer ----
+        composeTestRule.onNodeWithContentDescription("Menu").performClick()
+
+        // ---- Step 3: Select Settings ----
+        composeTestRule.onNodeWithText("Settings").performClick()
+
+        // ---- Step 4: Edit Name and Email ----
+        composeTestRule.onNodeWithText("Name").performTextClearance()
+        composeTestRule.onNodeWithText("Name").performTextInput("Test User")
+        composeTestRule.onNodeWithText("Email").performTextClearance()
+        composeTestRule.onNodeWithText("Email").performTextInput("updated@example.com")
+
+        // ---- Step 5: Save ----
         composeTestRule.onNodeWithText("Save").performClick()
 
-        // Snackbar should appear
-        composeTestRule.onNodeWithText("Saved").assertExists()
+        // ---- Step 6: Verify Snackbar ----
+        composeTestRule.waitUntilAtLeastOneExists(
+            hasText("Saved", substring = true, ignoreCase = true),
+            timeoutMillis = 5_000
+        )
+        composeTestRule.onNodeWithText("Saved", substring = true, ignoreCase = true)
+            .assertIsDisplayed()
     }
 }

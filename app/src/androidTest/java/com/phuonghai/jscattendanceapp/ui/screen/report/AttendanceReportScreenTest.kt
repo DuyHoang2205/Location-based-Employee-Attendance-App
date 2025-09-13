@@ -20,12 +20,35 @@ class AttendanceReportScreenTest {
     @get:Rule(order = 1)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
+    @OptIn(ExperimentalTestApi::class)
     @Test
-    fun summaryBlock_showsCorrectLabels() {
-        // Check static labels inside the summary block
-        composeTestRule.onNodeWithText("Summary").assertExists()
-        composeTestRule.onAllNodesWithText("Present:")[0].assertExists()
-        composeTestRule.onAllNodesWithText("Absent:")[0].assertExists()
-        composeTestRule.onAllNodesWithText("Late:")[0].assertExists()
+    fun loginAsHr_thenOpenReports_showsSummaryLabels() {
+        // ---- Step 1: Login as HR/Admin ----
+        composeTestRule.onNodeWithText("Email")
+            .performTextInput("hr@gmail.com")
+        composeTestRule.onNodeWithText("Password")
+            .performTextInput("12345678")
+        composeTestRule.onNode(hasText("Login") and hasClickAction()).performClick()
+
+        // ---- Step 2: Wait for burger menu ----
+        composeTestRule.waitUntilAtLeastOneExists(
+            hasContentDescription("Menu"),
+            timeoutMillis = 10_000
+        )
+
+        // ---- Step 3: Open drawer and navigate to Reports ----
+        composeTestRule.onNodeWithContentDescription("Menu").performClick()
+        composeTestRule.onNodeWithText("Reports").performClick()
+
+        // ---- Step 4: Verify summary block ----
+        composeTestRule.waitUntilAtLeastOneExists(
+            hasText("Summary"),
+            timeoutMillis = 5_000
+        )
+
+        composeTestRule.onNodeWithText("Summary").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Present:", substring = true).assertExists()
+        composeTestRule.onNodeWithText("Absent:", substring = true).assertExists()
+        composeTestRule.onNodeWithText("Late:", substring = true).assertExists()
     }
 }
