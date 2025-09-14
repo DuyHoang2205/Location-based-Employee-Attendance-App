@@ -138,16 +138,6 @@ fun AttendanceScreen(
         Spacer(modifier = Modifier.height(12.dp))
 //        Text("Attendance", style = MaterialTheme.typography.titleLarge)
 
-        OutlinedTextField(
-            value = searchText,
-            onValueChange = { searchText = it },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp)
-        )
-
-        Spacer(modifier = Modifier.height(5.dp))
-        FilterChips(filters = filters, selectedFilter = selectedFilter, onFilterSelected = { selectedFilter = it })
-
         Spacer(modifier = Modifier.height(12.dp))
 
         // --- Manual Start/Stop ---
