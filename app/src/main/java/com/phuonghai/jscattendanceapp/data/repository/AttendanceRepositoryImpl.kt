@@ -68,4 +68,10 @@ class AttendanceRepositoryImpl @Inject constructor(
         syncUnsyncedRecords() // push local → Firebase
         syncFromFirebase(uid)  // pull Firebase → Room
     }
+
+    fun getSortedRecords(uid: String, startOfDay: Long, endOfDay: Long
+    ): Flow<List<AttendanceRecord>>
+    {
+        return dao.getRecordsForEmployeeBetween(uid, startOfDay, endOfDay)
+    }
 }

@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.google.firebase.firestore.Filter
 import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
 import com.phuonghai.jscattendanceapp.utils.GeofenceBroadcastReceiver
@@ -34,6 +35,7 @@ fun AttendanceScreen(
     viewModel: AttendanceViewModel = hiltViewModel()
 ) {
     val records by viewModel.records.collectAsState()
+    val weekRecords by viewModel.weekRecords.collectAsState()
     var searchText by remember { mutableStateOf("") }
     val filters = listOf("All", "Synced", "Pending", "Flagged")
     var selectedFilter by remember { mutableStateOf("All") }
@@ -118,17 +120,17 @@ fun AttendanceScreen(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        Text("Attendance", style = MaterialTheme.typography.titleLarge)
-
-        OutlinedTextField(
-            value = searchText,
-            onValueChange = { searchText = it },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp)
-        )
-
-        Spacer(modifier = Modifier.height(5.dp))
-        FilterChips(filters = filters, selectedFilter = selectedFilter, onFilterSelected = { selectedFilter = it })
+//        Text("Sort Options ", style = MaterialTheme.typography.titleLarge)
+//
+//        FlowRow(
+//            modifier = Modifier.padding(4.dp),
+//            horizontalArrangement = Arrangement.spacedBy(4.dp),
+//        ) {
+//            SortButton("Show All") { }
+//            SortButton("Sort by This Week") { }
+//            SortButton("Sort by This Month") { }
+//            SortButton("Custom") { }
+//        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -255,3 +257,17 @@ private fun isInsideGeofence(lat: Double, lng: Double, geo: com.phuonghai.jscatt
     android.location.Location.distanceBetween(lat, lng, geo.lat, geo.lng, results)
     return results[0] <= geo.radius
 }
+//@Composable
+//fun SortButton(
+//    text: String,
+//    onClick: () -> Unit
+//) {
+//    OutlinedButton(
+//        onClick = onClick,
+//        colors = ButtonDefaults.outlinedButtonColors(
+//            contentColor = MaterialTheme.colorScheme.error
+//        )
+//    ) {
+//        Text(text)
+//    }
+//}
