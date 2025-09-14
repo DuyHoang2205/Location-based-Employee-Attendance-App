@@ -16,15 +16,20 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import com.phuonghai.jscattendanceapp.ui.screen.auth.ForgotPasswordDialog
-import kotlinx.coroutines.flow.collectLatest
+import androidx.navigation.NavController
+import com.phuonghai.jscattendanceapp.ui.navigation.AppScreen
+import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingScreen(vm: SettingViewModel = hiltViewModel()) {
-    val context = LocalContext.current
-    val snackbarHostState = remember { SnackbarHostState() }
+fun SettingScreen(
+    navController: NavController,
+    role: UserRole = UserRole.ADMIN,
+    onOpenGeofence: () -> Unit = {},
+    onOpenChangePassword: () -> Unit = {},
+    onLogout: () -> Unit = {}
+) {
+    val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val state by vm.uiState.collectAsState()
 
@@ -70,6 +75,23 @@ fun SettingScreen(vm: SettingViewModel = hiltViewModel()) {
                             darkModeEnabled = it
                             vm.setDarkMode(context, it)
                         }
+            Text("Settings", style = MaterialTheme.typography.headlineSmall)
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                Column(
+                    Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text("Name") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
@@ -165,4 +187,20 @@ private fun PasswordTextField(
             }
         }
     )
+}
+                            scope.launch { snackbar.showSnackbar("Saved") }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Save") }
+
+                    Button(
+                        onClick = { navController.navigate(AppScreen.RegisterFace.route) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Register Face ID")
+                    }
+                }
+            }
+        }
+    }
 }

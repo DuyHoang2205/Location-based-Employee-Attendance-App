@@ -24,17 +24,23 @@ import androidx.core.app.ActivityCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import androidx.navigation.NavController
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.data.model.AttendanceRecord
-import com.phuonghai.jscattendanceapp.utils.GeofenceBroadcastReceiver
+import com.phuonghai.jscattendanceapp.data.model.Status
+import com.phuonghai.jscattendanceapp.ui.navigation.AppScreen
 import com.phuonghai.jscattendanceapp.utils.GeofenceService
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.time.Instant
 import java.util.*
 
 @SuppressLint("UnrememberedMutableState")
 @RequiresApi(Build.VERSION_CODES.Q)
 @Composable
 fun AttendanceScreen(
+    navController: NavController,
     viewModel: AttendanceViewModel = hiltViewModel()
 ) {
     val records by viewModel.records.collectAsState()
@@ -42,8 +48,13 @@ fun AttendanceScreen(
     val filters = listOf("All", "Synced", "Pending", "Flagged")
     var selectedFilter by remember { mutableStateOf("All") }
     val context = LocalContext.current
+    val uid = FirebaseAuth.getInstance().currentUser?.uid ?: ""
 
     var isServiceRunning by remember { mutableStateOf(false) }
+
+    // --- Snackbar host ---
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
     // --- Permissions ---
     val foregroundServiceLauncher = rememberLauncherForActivityResult(
@@ -112,21 +123,39 @@ fun AttendanceScreen(
 
             notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        val uidNow = FirebaseAuth.getInstance().currentUser?.uid ?: return@LaunchedEffect
+        viewModel.syncNow(uidNow)
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        // --- Geofence status ---
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+    // --- NEW: check last record to decide button ---
+    val lastRecord = records
+        .filter { it.employeeId == uid }
+        .maxByOrNull { it.timestamp }
+
+    val shouldShowCheckIn = lastRecord == null || lastRecord.status == Status.CHECK_OUT
+    val shouldShowCheckOut = lastRecord?.status == Status.CHECK_IN
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp)
         ) {
-            Text(
-                text = "Geofencing: ${if (isServiceRunning) "Active ✅" else "Inactive ❌"}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (isServiceRunning) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.error
-            )
+            // --- Geofence status ---
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Geofencing: ${if (isServiceRunning) "Active ✅" else "Inactive ❌"}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (isServiceRunning) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.error
+                )
 
             AssistChip(
                 onClick = {},
@@ -159,19 +188,88 @@ fun AttendanceScreen(
                 Text(if (isServiceRunning) "Stop Geofence" else "Start Geofence")
             }
 
-            OutlinedButton(
-                onClick = { viewModel.clearAll() },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-            ) { Text("Clear All") }
-        }
+            Spacer(modifier = Modifier.height(12.dp))
+            Text("Attendance", style = MaterialTheme.typography.titleLarge)
 
-        Spacer(modifier = Modifier.height(16.dp))
-        Text("Attendance History", style = MaterialTheme.typography.titleMedium)
+            OutlinedTextField(
+                value = searchText,
+                onValueChange = { searchText = it },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp)
+            )
 
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(records, key = { it.localId }) { record ->
-                AttendanceCard(record)
+            Spacer(modifier = Modifier.height(5.dp))
+            FilterChips(filters = filters, selectedFilter = selectedFilter, onFilterSelected = { selectedFilter = it })
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // --- Manual Start/Stop + Face Attendance ---
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Geofence toggle
+                Button(
+                    onClick = {
+                        if (!isServiceRunning) coarseLocationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                        else stopGeofenceService(context) { isServiceRunning = false }
+                    },
+                    modifier = Modifier.weight(1f).height(56.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isServiceRunning) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary,
+                        contentColor = if (isServiceRunning) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Text(if (isServiceRunning) "Stop Geofence" else "Start Geofence")
+                }
+
+                // Face Attendance buttons (alternate)
+                when {
+                    shouldShowCheckIn -> {
+                        Button(
+                            onClick = {
+                                navController.navigate(AppScreen.FaceCheckIn.route)
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar("Face Check-In started ✅")
+                                }
+                            },
+                            modifier = Modifier.weight(1f).height(56.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+                        ) { Text("Face Check-In") }
+                    }
+                    shouldShowCheckOut -> {
+                        Button(
+                            onClick = {
+                                navController.navigate(AppScreen.FaceCheckOut.route)
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar("Face Check-Out started ✅")
+                                }
+                            },
+                            modifier = Modifier.weight(1f).height(56.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                        ) { Text("Face Check-Out") }
+                    }
+                }
+
+                // Clear all
+                OutlinedButton(
+                    onClick = { viewModel.clearAll() },
+                    modifier = Modifier.weight(1f).height(56.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) { Text("Clear All") }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            Text("Attendance History", style = MaterialTheme.typography.titleMedium)
+
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(records, key = { it.localId }) { record ->
+                    AttendanceCard(record)
+                }
             }
         }
     }
