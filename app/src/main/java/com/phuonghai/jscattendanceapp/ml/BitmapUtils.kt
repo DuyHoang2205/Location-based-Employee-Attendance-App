@@ -1,4 +1,4 @@
-package com.phuonghai.jscattendanceapp.utils
+package com.phuonghai.jscattendanceapp.ml
 
 import android.graphics.Bitmap
 import java.nio.ByteBuffer
