@@ -33,21 +33,6 @@ class AttendanceHistoryViewModel @Inject constructor(
     private val monthRange: Pair<Long, Long> = getStartAndEndOfMonth()
     val monthRecords = repository.getSortedRecords(currentUserUid, monthRange.first, monthRange.second)
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
-
-    // --- Actions ---
-    fun addAttendance(record: AttendanceRecord) {
-        viewModelScope.launch { repository.insertRecord(record) }
-    }
-
-    fun clearAll() {
-        viewModelScope.launch { repository.clearAll() }
-    }
-
-    fun syncNow(uid: String) {
-        viewModelScope.launch { repository.syncTwoWay(uid) }
-    }
-
-    // --- Helpers ---
     private fun getStartAndEndOfWeek(): Pair<Long, Long> {
         val calendar = Calendar.getInstance()
         calendar.firstDayOfWeek = Calendar.MONDAY

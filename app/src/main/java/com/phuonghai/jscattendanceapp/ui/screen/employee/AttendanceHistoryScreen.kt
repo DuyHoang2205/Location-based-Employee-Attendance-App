@@ -29,7 +29,7 @@ import com.phuonghai.jscattendanceapp.utils.GeofenceService
 import java.text.SimpleDateFormat
 import java.util.*
 
-enum class RecordFilter { ALL, WEEK, MONTH, CUSTOM }
+enum class RecordFilter { ALL, WEEK, MONTH, CLEAR }
 @RequiresApi(Build.VERSION_CODES.Q)
 @Composable
 fun AttendanceHistoryScreen(
@@ -47,7 +47,7 @@ fun AttendanceHistoryScreen(
         RecordFilter.ALL -> records
         RecordFilter.WEEK -> weekRecords
         RecordFilter.MONTH -> monthRecords
-        RecordFilter.CUSTOM -> emptyList()
+        RecordFilter.CLEAR -> emptyList()
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -62,7 +62,7 @@ fun AttendanceHistoryScreen(
             SortButton ("Show All") { selectedFilter = RecordFilter.ALL }
             SortButton("Sort by This Week") { selectedFilter = RecordFilter.WEEK }
             SortButton("Sort by This Month") { selectedFilter = RecordFilter.MONTH }
-            SortButton("Custom") { selectedFilter = RecordFilter.CUSTOM }
+            SortButton("Custom") { selectedFilter = RecordFilter.CLEAR }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
