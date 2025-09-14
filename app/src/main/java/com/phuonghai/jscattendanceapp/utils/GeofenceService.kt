@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import android.content.Context
+import android.graphics.BitmapFactory
 import com.phuonghai.jscattendanceapp.di.GeofenceServiceEntryPoint
 
 class GeofenceService : Service() {
@@ -222,15 +223,18 @@ class GeofenceService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun buildNotification(content: String): Notification =
-        NotificationCompat.Builder(this, CHANNEL_ID)
+    private fun buildNotification(content: String): Notification {
+        //val largeIcon = BitmapFactory.decodeResource(resources, R.drawable.ic_stat_name)
+
+        return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Attendance Tracking")
             .setContentText(content)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_name) // white-only small icon
+            //.setLargeIcon(largeIcon) // colorful large icon
             .setAutoCancel(true)
             .setOngoing(false)
             .build()
-
+    }
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(NotificationManager::class.java)
@@ -258,7 +262,7 @@ private fun showTopBarNotification(context: Context, title: String, message: Str
     }
 
     val builder = NotificationCompat.Builder(context, channelId)
-        .setSmallIcon(R.drawable.ic_launcher_foreground) // replace with your app’s icon
+        .setSmallIcon(R.drawable.ic_stat_name) // replace with your app’s icon
         .setContentTitle(title)
         .setContentText(message)
         .setPriority(NotificationCompat.PRIORITY_HIGH)
