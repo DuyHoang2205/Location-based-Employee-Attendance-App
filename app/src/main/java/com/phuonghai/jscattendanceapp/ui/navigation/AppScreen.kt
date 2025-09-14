@@ -66,18 +66,25 @@ sealed class AppScreen(
     )
 
     // ✅ Face features
-    data object FaceLogin : AppScreen(
-        route = "face_login",
-        title = "Face Login",
+//    data object FaceLogin : AppScreen(
+//        route = "face_login",
+//        title = "Face Login",
+//        icon = Icons.Outlined.Face,
+//        visibleTo = emptySet() // hidden from drawer
+//    )
+
+    data object FaceCheckIn : AppScreen(
+        route = "face_checkin",
+        title = "Face Check-In",
         icon = Icons.Outlined.Face,
-        visibleTo = emptySet() // hidden from drawer
+        visibleTo = emptySet() // hidden from drawer, only launched from Attendance
     )
 
-    data object FaceAttendance : AppScreen(
-        route = "face_attendance",
-        title = "Face Attendance",
+    data object FaceCheckOut : AppScreen(
+        route = "face_checkout",
+        title = "Face Check-Out",
         icon = Icons.Outlined.Face,
-        visibleTo = emptySet() // only launched from AttendanceScreen
+        visibleTo = emptySet()
     )
 
     // ✅ Added: Register Face screen
@@ -105,7 +112,7 @@ val AllScreens = listOf(
     AppScreen.AdminGeofence,
 
     // Face features
-    AppScreen.FaceLogin,
-    AppScreen.FaceAttendance,
+    AppScreen.FaceCheckIn,
+    AppScreen.FaceCheckOut,
     AppScreen.RegisterFace
 )

@@ -41,7 +41,9 @@ class FaceAuthViewModel @Inject constructor(
         viewModelScope.launch {
             val result = faceAuthManager.loginWithFace(buffer)
             _state.value = result.fold(
-                onSuccess = { uid -> FaceAuthState.Success("Login success ✅ (uid=$uid)") },
+                onSuccess = { (uid, email) ->
+                    FaceAuthState.Success("Login success ✅ uid=$uid;email=$email")
+                },
                 onFailure = { FaceAuthState.Error("Face not recognized ❌") }
             )
         }

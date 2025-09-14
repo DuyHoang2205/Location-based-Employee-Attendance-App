@@ -33,7 +33,7 @@ import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.dashboard.HRDashboardScreen
 import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceAttendanceScreen
-import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceLoginScreen
+//import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceLoginScreen
 import com.phuonghai.jscattendanceapp.ui.screen.hr.HRHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.faceid.RegisterFaceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
@@ -136,9 +136,17 @@ fun AppScaffold(
                 composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() }
 
                 // Face ID features
-                composable(AppScreen.FaceLogin.route) { FaceLoginScreen(navController) }
-                composable(AppScreen.FaceAttendance.route) { FaceAttendanceScreen(navController) }
-                composable(AppScreen.RegisterFace.route) { RegisterFaceScreen(navController) }
+                composable(AppScreen.FaceCheckIn.route) {
+                    FaceAttendanceScreen(navController = navController, isCheckIn = true)
+                }
+
+                composable(AppScreen.FaceCheckOut.route) {
+                    FaceAttendanceScreen(navController = navController, isCheckIn = false)
+                }
+
+                composable(AppScreen.RegisterFace.route) {
+                    RegisterFaceScreen(navController = navController)
+                }
             }
         }
     }

@@ -25,7 +25,7 @@ import com.phuonghai.jscattendanceapp.ui.screen.auth.LoginScreen
 import com.phuonghai.jscattendanceapp.ui.screen.faceid.RegisterFaceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.auth.SignUpScreen
 import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceAttendanceScreen
-import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceLoginScreen
+//import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceLoginScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -51,11 +51,11 @@ fun MyApp() {
         composable(AppScreen.RegisterFace.route) {
             RegisterFaceScreen(navController = navController)
         }
-        composable(AppScreen.FaceLogin.route) {
-            FaceLoginScreen(navController)
+        composable(AppScreen.FaceCheckIn.route) {
+            FaceAttendanceScreen(navController = navController, isCheckIn = true)
         }
-        composable(AppScreen.FaceAttendance.route) {
-            FaceAttendanceScreen(navController = navController)
+        composable(AppScreen.FaceCheckOut.route) {
+            FaceAttendanceScreen(navController = navController, isCheckIn = false)
         }
 
         composable("login") { LoginScreen(navController) }

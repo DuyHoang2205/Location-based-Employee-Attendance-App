@@ -52,19 +52,6 @@ fun LoginScreen(
         Button(onClick = { viewModel.login(email, password) }) {
             Text("Login")
         }
-
-        Button(
-            onClick = {
-                navController.navigate(AppScreen.FaceLogin.route)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp)
-        ) {
-            Text("Login with Face")
-        }
-
-
         Spacer(modifier = Modifier.height(8.dp))
 
         TextButton(onClick = { navController.navigate("signup") }) {
