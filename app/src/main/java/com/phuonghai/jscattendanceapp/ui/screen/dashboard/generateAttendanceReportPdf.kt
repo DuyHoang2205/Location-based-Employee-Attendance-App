@@ -1,6 +1,7 @@
 package com.phuonghai.jscattendanceapp.ui.screen.dashboard
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
@@ -14,17 +15,18 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.*
 
-fun generateAttendancePdf(
+fun generateMonthlyAttendancePdf(
     context: Context,
     records: List<AttendanceRecord>,
-    reportDateMillis: Long,
-    fileName: String = "AttendanceReport.pdf"
+    month: Int,
+    year: Int,
+    fileName: String = "AttendanceReport_${month + 1}_$year.pdf",
+    temporary: Boolean = false   // 👈 NEW flag
 ): File? {
     return try {
         val pdfDocument = PdfDocument()
         val paint = Paint()
         val titlePaint = Paint().apply { textSize = 18f; isFakeBoldText = true }
-        val sdfDate = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
         val sdfTime = SimpleDateFormat("HH:mm", Locale.getDefault())
 
         val pageWidth = 595
@@ -37,11 +39,9 @@ fun generateAttendancePdf(
         )
         var canvas: Canvas = page.canvas
 
-        // --- Title ---
-        canvas.drawText("Attendance Report: ${sdfDate.format(Date(reportDateMillis))}", 150f, yPos, titlePaint)
+        canvas.drawText("Monthly Attendance Report - ${month + 1}/$year", 150f, yPos, titlePaint)
         yPos += 40f
 
-        // --- Table headers ---
         paint.isFakeBoldText = true
         canvas.drawText("Employee", 20f, yPos, paint)
         canvas.drawText("Status", 200f, yPos, paint)
@@ -50,7 +50,6 @@ fun generateAttendancePdf(
         yPos += 25f
         paint.isFakeBoldText = false
 
-        // --- Table rows ---
         records.forEach { record ->
             canvas.drawText(record.name ?: record.employeeId, 20f, yPos, paint)
             canvas.drawText(record.status.name, 200f, yPos, paint)
@@ -58,7 +57,7 @@ fun generateAttendancePdf(
             canvas.drawText(record.note ?: "-", 400f, yPos, paint)
             yPos += 25f
 
-            if (yPos > pageHeight - 50) { // next page
+            if (yPos > pageHeight - 50) {
                 pdfDocument.finishPage(page)
                 pageNumber++
                 page = pdfDocument.startPage(
@@ -68,21 +67,22 @@ fun generateAttendancePdf(
                 yPos = 40f
             }
         }
-
         pdfDocument.finishPage(page)
 
-        // --- Save to public Downloads folder ---
-        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        if (!downloadsDir.exists()) downloadsDir.mkdirs()
-        val file = File(downloadsDir, fileName)
+        // Save location
+        val file = if (temporary) {
+            File.createTempFile("attendance_preview_", ".pdf", context.cacheDir)
+        } else {
+            val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            if (!downloads.exists()) downloads.mkdirs()
+            File(downloads, fileName)
+        }
+
         pdfDocument.writeTo(FileOutputStream(file))
         pdfDocument.close()
-
-        Toast.makeText(context, "PDF saved to Downloads: ${file.absolutePath}", Toast.LENGTH_LONG).show()
         file
     } catch (e: Exception) {
-        Log.e("PdfUtils", "Failed to generate PDF", e)
-        Toast.makeText(context, "Failed to generate PDF", Toast.LENGTH_SHORT).show()
+        Log.e("PdfUtils", "PDF generation failed", e)
         null
     }
 }

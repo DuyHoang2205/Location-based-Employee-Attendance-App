@@ -32,4 +32,11 @@ interface AttendanceDao {
     @Query("SELECT * FROM attendance_records WHERE employeeId = :employeeId AND timestamp >= :startOfDay AND timestamp <= :endOfDay ORDER BY timestamp DESC")
     fun getRecordsForEmployeeBetween(employeeId: String, startOfDay: Long, endOfDay: Long):
             Flow<List<AttendanceRecord>>
+
+//    @Query("SELECT * FROM attendance_records WHERE timestamp BETWEEN :startMillis AND :endMillis ORDER BY timestamp ASC")
+//    suspend fun getRecordsBetween(startMillis: Long, endMillis: Long): List<AttendanceRecord>
+
+    @Query("SELECT * FROM attendance_records WHERE timestamp BETWEEN :start AND :end ORDER BY timestamp ASC")
+    suspend fun getRecordsBetween(start: Long, end: Long): List<AttendanceRecord>
+
 }

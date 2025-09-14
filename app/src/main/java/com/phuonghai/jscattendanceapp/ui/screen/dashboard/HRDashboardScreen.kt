@@ -1,6 +1,8 @@
 package com.phuonghai.jscattendanceapp.ui.screen.dashboard
 
 import android.app.DatePickerDialog
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,7 +16,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
-import com.phuonghai.jscattendanceapp.ui.screen.dashboard.generateAttendancePdf
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -25,16 +26,17 @@ fun HRDashboardScreen(
     onManageGeofence: () -> Unit = {}
 ) {
     val state = vm.uiState.value
-    var showPicker by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    var showPicker by remember { mutableStateOf(false) }
 
     if (showPicker) {
-        val pickerState = remember { mutableStateOf(state.summary?.dateMillis ?: System.currentTimeMillis()) }
-        val calendar = Calendar.getInstance().apply { timeInMillis = pickerState.value }
+        val calendar = Calendar.getInstance().apply {
+            timeInMillis = state.summary?.dateMillis ?: System.currentTimeMillis()
+        }
 
         DatePickerDialog(
             context,
-            { _, year, month, dayOfMonth ->
+            { _, year: Int, month: Int, dayOfMonth: Int ->
                 val cal = Calendar.getInstance().apply {
                     set(year, month, dayOfMonth, 0, 0, 0)
                 }
@@ -53,7 +55,7 @@ fun HRDashboardScreen(
     ) {
 //        Text("HR Dashboard", style = MaterialTheme.typography.headlineSmall)
 
-        // Attendance summary card
+        // --- Attendance summary card ---
         AttendanceSummaryCardHR(
             state = state,
             vm = vm,
@@ -61,7 +63,7 @@ fun HRDashboardScreen(
             onViewReport = { state.summary?.dateMillis?.let { onViewReport(it) } }
         )
 
-        // Quick actions
+        // --- Quick actions ---
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -87,10 +89,10 @@ fun AttendanceSummaryCardHR(
     state: HRDashboardState,
     vm: HRDashboardViewModel,
     onDateClick: () -> Unit,
-    onViewReport: () -> Unit,
+    onViewReport: () -> Unit
 ) {
     val context = LocalContext.current
-    val sdf = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
+    val sdf = remember { SimpleDateFormat("MMM yyyy", Locale.getDefault()) }
     val dateText = state.summary?.let { sdf.format(Date(it.dateMillis)) } ?: ""
 
     Card(
@@ -105,7 +107,7 @@ fun AttendanceSummaryCardHR(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Attendance Summary", style = MaterialTheme.typography.titleLarge)
-                Text(dateText, modifier = Modifier.clickable(onClick = onDateClick).padding(4.dp))
+                Text(dateText, modifier = Modifier.clickable { onDateClick() }.padding(4.dp))
             }
 
             Spacer(Modifier.height(12.dp))
@@ -118,23 +120,76 @@ fun AttendanceSummaryCardHR(
                     Text("Absent: ${state.summary.absentRate}%")
                     Text("Late: ${state.summary.lateRate}%")
 
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(16.dp))
 
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = onViewReport) { Text("View Report") }
+                    // --- Buttons Group ---
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = onViewReport,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("View Report")
+                        }
 
-                        Button(onClick = {
-                            // Generate PDF asynchronously
-                            state.summary.dateMillis.let { dateMillis ->
-                                vm.viewModelScope.launch {
-                                    val records = vm.loadRecords(dateMillis)
-                                    generateAttendancePdf(context, records, dateMillis)
-                                }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Button(
+                                onClick = {
+                                    vm.viewModelScope.launch {
+                                        val records = vm.loadRecords(state.summary.dateMillis)
+                                        if (records.isEmpty()) {
+                                            Toast.makeText(context, "No attendance records found.", Toast.LENGTH_SHORT).show()
+                                            return@launch
+                                        }
+
+                                        val cal = Calendar.getInstance().apply { timeInMillis = state.summary.dateMillis }
+                                        val month = cal.get(Calendar.MONTH)
+                                        val year = cal.get(Calendar.YEAR)
+
+                                        val file = generateMonthlyAttendancePdf(context, records, month, year)
+                                        if (file != null) {
+                                            previewMonthlyAttendancePdf(context, file)
+                                        } else {
+                                            Toast.makeText(context, "PDF generation failed. Please try again.", Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Preview PDF")
                             }
-                        }) { Text("Generate Report") }
+
+                            Button(
+                                onClick = {
+                                    vm.viewModelScope.launch {
+                                        val records = vm.loadRecords(state.summary.dateMillis)
+                                        if (records.isEmpty()) {
+                                            Toast.makeText(context, "No attendance records found.", Toast.LENGTH_SHORT).show()
+                                            return@launch
+                                        }
+
+                                        val cal = Calendar.getInstance().apply { timeInMillis = state.summary.dateMillis }
+                                        val month = cal.get(Calendar.MONTH)
+                                        val year = cal.get(Calendar.YEAR)
+
+                                        try {
+                                            generateMonthlyAttendancePdf(context, records, month, year)
+                                            Toast.makeText(context, "PDF generated successfully.", Toast.LENGTH_LONG).show()
+                                        } catch (e: Exception) {
+                                            Toast.makeText(context, "PDF generation failed. Please try again.", Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Generate Monthly PDF")
+                            }
+                        }
                     }
                 }
-                else -> Text("No data")
+                else -> Text("No data available")
             }
         }
     }

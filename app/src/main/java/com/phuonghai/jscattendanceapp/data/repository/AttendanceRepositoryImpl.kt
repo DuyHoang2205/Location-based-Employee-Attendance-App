@@ -68,4 +68,5 @@ class AttendanceRepositoryImpl @Inject constructor(
         syncUnsyncedRecords() // push local → Firebase
         syncFromFirebase(uid)  // pull Firebase → Room
     }
+
 }
