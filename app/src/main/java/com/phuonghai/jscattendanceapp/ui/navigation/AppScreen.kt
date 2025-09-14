@@ -71,15 +71,12 @@ sealed class AppScreen(
         visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR, UserRole.ADMIN)
     )
 
-
-
-
     data object AttendanceHistory : AppScreen(
         route = "attendance_history",
         title = "Attendance History",
         icon = Icons.Outlined.ChecklistRtl,
         visibleTo = setOf(UserRole.EMPLOYEE)
-
+    )
     // ✅ Face features
 //    data object FaceLogin : AppScreen(
 //        route = "face_login",

@@ -5,16 +5,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -34,12 +25,9 @@ import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.dashboard.HRDashboardScreen
 import com.phuonghai.jscattendanceapp.ui.screen.employee.AttendanceHistoryScreen
 import com.phuonghai.jscattendanceapp.ui.screen.employee.EmployeeHomeScreen
-import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
-import kotlinx.coroutines.launch
 import com.phuonghai.jscattendanceapp.ui.screen.notifications.NotificationsScreen
 import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceAttendanceScreen
-//import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceLoginScreen
-import com.phuonghai.jscattendanceapp.ui.screen.hr.HRHomeScreen
+//import com.phuonghai.jscattendanceapp.ui.screen.hr.HRHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.faceid.RegisterFaceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
 import kotlinx.coroutines.launch
@@ -69,7 +57,6 @@ fun AppScaffold(
                     if (currentRoute == screen.route) return@AppDrawer
 
                     if (screen == AppScreen.Home) {
-                        // Reset stack to Home
                         navController.navigate(AppScreen.Home.route) {
                             popUpTo(navController.graph.startDestinationId) { inclusive = true }
                             launchSingleTop = true
@@ -114,22 +101,24 @@ fun AppScaffold(
                             onViewReport = { navController.navigate(AppScreen.Reports.route) },
                             onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
                         )
-                        else -> HomeContent()
+                        UserRole.EMPLOYEE -> EmployeeHomeScreen(
+                            onViewProfile = { navController.navigate(AppScreen.Profile.route) },
+                            onViewAttendance = { navController.navigate(AppScreen.Attendance.route) },
+                            onViewSettings = { navController.navigate(AppScreen.Settings.route) },
+                            onViewHistory = { navController.navigate(AppScreen.AttendanceHistory.route) }
+                        )
                     }
                 }
 
-                // Common / existing
-                composable(AppScreen.Profile.route) { ProfileScreen() }
-                composable(AppScreen.Attendance.route) { AttendanceScreen() }
-                composable(AppScreen.Settings.route) { SettingScreen() }
-                composable(AppScreen.Notifications.route) { NotificationsScreen() }
 
-                // EMPLOYEE routes
-                composable(AppScreen.AttendanceHistory.route) { AttendanceHistoryScreen() }
                 // Common
                 composable(AppScreen.Profile.route) { ProfileScreen(navController) }
                 composable(AppScreen.Attendance.route) { AttendanceScreen(navController = navController) }
                 composable(AppScreen.Settings.route) { SettingScreen(navController = navController) }
+                composable(AppScreen.Notifications.route) { NotificationsScreen() }
+
+                // Employee
+                composable(AppScreen.AttendanceHistory.route) { AttendanceHistoryScreen() }
 
                 // HR
                 composable(AppScreen.Reports.route) { AttendanceReportScreen() }
@@ -149,15 +138,13 @@ fun AppScaffold(
                 }
                 composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() }
 
-                // Face ID features
+                // Face ID
                 composable(AppScreen.FaceCheckIn.route) {
                     FaceAttendanceScreen(navController = navController, isCheckIn = true)
                 }
-
                 composable(AppScreen.FaceCheckOut.route) {
                     FaceAttendanceScreen(navController = navController, isCheckIn = false)
                 }
-
                 composable(AppScreen.RegisterFace.route) {
                     RegisterFaceScreen(navController = navController)
                 }
@@ -177,6 +164,7 @@ private fun titleForRoute(route: String?, role: UserRole): String {
         }
 }
 
-@Composable private fun HomeContent() {
+@Composable
+private fun HomeContent() {
     Text("Home", modifier = Modifier.padding(16.dp))
 }
