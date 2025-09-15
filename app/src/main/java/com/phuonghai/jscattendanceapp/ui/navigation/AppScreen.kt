@@ -64,12 +64,6 @@ sealed class AppScreen(
         icon = Icons.Outlined.Assessment,
         visibleTo = setOf(UserRole.HR)
     )
-//    data object Notifications : AppScreen(
-//        route = "notifications",
-//        title = "Notifications",
-//        icon = Icons.Outlined.Notifications,
-//        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR, UserRole.ADMIN)
-//    )
 
     data object AttendanceHistory : AppScreen(
         route = "attendance_history",
@@ -77,13 +71,6 @@ sealed class AppScreen(
         icon = Icons.Outlined.ChecklistRtl,
         visibleTo = setOf(UserRole.EMPLOYEE)
     )
-    // ✅ Face features
-//    data object FaceLogin : AppScreen(
-//        route = "face_login",
-//        title = "Face Login",
-//        icon = Icons.Outlined.Face,
-//        visibleTo = emptySet() // hidden from drawer
-//    )
 
     data object FaceCheckIn : AppScreen(
         route = "face_checkin",
@@ -118,7 +105,6 @@ val AllScreens = listOf(
     AppScreen.Reports,
     AppScreen.AttendanceHistory,
     AppScreen.Profile,
-//    AppScreen.Notifications,
     AppScreen.Settings,
 
     AppScreen.Profile,

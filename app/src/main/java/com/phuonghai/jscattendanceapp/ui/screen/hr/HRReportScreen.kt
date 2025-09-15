@@ -52,17 +52,21 @@ fun HRReportScreen(
 @Composable
 fun HRRecordCard(record: AttendanceRecord) {
     val formatter = SimpleDateFormat("dd MMM yyyy • HH:mm", Locale.getDefault())
+
     Card(
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        elevation = CardDefaults.cardElevation(0.dp) // optional: avoid tonal overlay
-    )
-    {
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
         Column(
-            modifier = Modifier.padding(12.dp)
-        )  {
+            modifier = Modifier.padding(16.dp)
+        ) {
             Text("Employee: ${record.employeeId}", style = MaterialTheme.typography.bodyMedium)
             Text("Status: ${record.status}")
             Text("Time: ${formatter.format(Date(record.timestamp))}")

@@ -80,11 +80,6 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(Modifier.height(4.dp))
-            TextButton(onClick = { showForgotDialog = true }) {
-                Text("Forgot Password?")
-            }
-
             Spacer(Modifier.height(16.dp))
             Button(
                 onClick = { viewModel.login(email, password) },
@@ -92,9 +87,14 @@ fun LoginScreen(
                 shape = RoundedCornerShape(12.dp)
             ) { Text("Login") }
 
-            Spacer(Modifier.height(8.dp))
+//            Spacer(Modifier.height(8.dp))
             TextButton(onClick = { navController.navigate("signup") }) {
                 Text("Don't have an account? Sign up")
+            }
+
+//            Spacer(Modifier.height(4.dp))
+            TextButton(onClick = { showForgotDialog = true }) {
+                Text("Forgot Password?")
             }
 
             when (authState) {

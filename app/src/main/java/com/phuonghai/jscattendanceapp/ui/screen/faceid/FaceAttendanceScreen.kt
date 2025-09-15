@@ -21,45 +21,44 @@ fun FaceAttendanceScreen(
     isCheckIn: Boolean,
     viewModel: AttendanceViewModel = hiltViewModel()
 ) {
-    val faceVM: FaceAuthViewModel = hiltViewModel()
-    val state by faceVM.state.collectAsState()
-    var isProcessing by remember { mutableStateOf(false) }
+    RequireCameraPermission {
+        val faceVM: FaceAuthViewModel = hiltViewModel()
+        val state by faceVM.state.collectAsState()
+        var isProcessing by remember { mutableStateOf(false) }
 
-    val snackbarHostState = remember { SnackbarHostState() }
-    val coroutineScope = rememberCoroutineScope()
+        val snackbarHostState = remember { SnackbarHostState() }
+        val coroutineScope = rememberCoroutineScope()
 
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            CameraPreview { buffer ->
-                if (!isProcessing) {
-                    isProcessing = true
-                    Log.d("FaceAttendance", "📷 Captured face buffer, starting loginWithFace...")
-                    faceVM.loginWithFace(buffer)
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbarHostState) }
+        ) { padding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                CameraPreview { buffer ->
+                    if (!isProcessing) {
+                        isProcessing = true
+                        faceVM.loginWithFace(buffer)
+                    }
                 }
-            }
 
-            Text(
-                text = when (state) {
-                    is FaceAuthState.Idle -> if (isCheckIn) "Align your face to check-in" else "Align your face to check-out"
-                    is FaceAuthState.Processing -> "Checking..."
-                    is FaceAuthState.Success -> {
-                        val msg = (state as FaceAuthState.Success).msg
-                        val parts = msg.split(";")
-                        val uid = parts[0].substringAfter("uid=")
-                        val email = parts.getOrNull(1)?.substringAfter("email=") ?: ""
-                        val auth = FirebaseAuth.getInstance()
-                        val currentAuthUid = auth.currentUser?.uid
+                Text(
+                    text = when (state) {
+                        is FaceAuthState.Idle ->
+                            if (isCheckIn) "Align your face to check-in"
+                            else "Align your face to check-out"
 
-                        LaunchedEffect(uid) {
-                            Log.d("FaceAttendance", "✅ Face recognized. uid=$uid, email=$email, authUid=$currentAuthUid")
+                        is FaceAuthState.Processing -> "Checking..."
 
-                            if (currentAuthUid != null && currentAuthUid == uid) {
+                        is FaceAuthState.Success -> {
+                            val msg = (state as FaceAuthState.Success).msg
+                            val parts = msg.split(";")
+                            val uid = parts[0].substringAfter("uid=")
+                            val email = parts.getOrNull(1)?.substringAfter("email=") ?: ""
+
+                            LaunchedEffect(uid) {
                                 val record = AttendanceRecord(
                                     employeeId = uid,
                                     status = if (isCheckIn) Status.CHECK_IN else Status.CHECK_OUT,
@@ -69,37 +68,37 @@ fun FaceAttendanceScreen(
 
                                 coroutineScope.launch {
                                     snackbarHostState.showSnackbar(
-                                        if (isCheckIn) "✅ Face Check-In Successful" else "✅ Face Check-Out Successful"
+                                        if (isCheckIn) "✅ Face Check-In Successful"
+                                        else "✅ Face Check-Out Successful"
                                     )
                                 }
 
-                                navController.popBackStack()
-                            } else {
-                                coroutineScope.launch {
-                                    snackbarHostState.showSnackbar("❌ Auth mismatch, cannot save record")
+                                // ✅ Navigate directly to Attendance History
+                                navController.navigate("attendance_history") {
+                                    popUpTo("attendance") { inclusive = true }
+                                    launchSingleTop = true
                                 }
                             }
+
+                            if (isCheckIn) "Face recognized ✅ Checking in..."
+                            else "Face recognized ✅ Checking out..."
                         }
 
-                        if (isCheckIn) "Face recognized ✅ Checking in..." else "Face recognized ✅ Checking out..."
-                    }
-                    is FaceAuthState.Error -> {
-                        val err = (state as FaceAuthState.Error).msg
-                        Log.e("FaceAttendance", "❌ Face check-in/out failed: $err")
-
-                        LaunchedEffect(err) {
-                            coroutineScope.launch {
-                                snackbarHostState.showSnackbar("❌ $err")
+                        is FaceAuthState.Error -> {
+                            val err = (state as FaceAuthState.Error).msg
+                            LaunchedEffect(err) {
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar("❌ $err")
+                                }
                             }
+                            err
                         }
+                    },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp)
+                )
 
-                        err
-                    }
-                },
-                modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp)
-            )
-
-            LaunchedEffect(state) { isProcessing = false }
+                LaunchedEffect(state) { isProcessing = false }
+            }
         }
     }
 }
