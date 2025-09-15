@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -78,7 +80,8 @@ fun AppScaffold(
                     }
                 }
             )
-        }
+        },
+        scrimColor = DrawerDefaults.scrimColor
     ) {
         Scaffold(
             topBar = {
@@ -89,7 +92,8 @@ fun AppScaffold(
                         }
                     },
                     title = { Text(titleForRoute(currentRoute, role)) },
-                    actions = { TextButton(onClick = onLogout) { Text("Logout") } }
+                    actions = { TextButton(onClick = onLogout) { Text("Logout") } },
+
                 )
             }
         ) { innerPadding ->

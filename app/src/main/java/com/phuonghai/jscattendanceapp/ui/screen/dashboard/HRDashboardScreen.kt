@@ -51,8 +51,10 @@ fun HRDashboardScreen(
 
     Column(
         Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+
+
+        ) {
 //        Text("HR Dashboard", style = MaterialTheme.typography.headlineSmall)
 
         // --- Attendance summary card ---
@@ -60,6 +62,7 @@ fun HRDashboardScreen(
             state = state,
             vm = vm,
             onDateClick = { showPicker = true },
+
             onViewReport = { state.summary?.dateMillis?.let { onViewReport(it) } }
         )
 
@@ -98,7 +101,10 @@ fun AttendanceSummaryCardHR(
     Card(
         Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer )
+
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(

@@ -1,10 +1,13 @@
 package com.phuonghai.jscattendanceapp.ui.screen.hr
 
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -24,7 +27,8 @@ fun HRReportScreen(
     var records by remember { mutableStateOf<List<AttendanceRecord>>(emptyList()) }
     val state by vm.uiState
 
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().padding(16.dp))
+    {
         Text("Full Attendance Report", style = MaterialTheme.typography.headlineSmall)
 
         Button(onClick = {
@@ -48,8 +52,17 @@ fun HRReportScreen(
 @Composable
 fun HRRecordCard(record: AttendanceRecord) {
     val formatter = SimpleDateFormat("dd MMM yyyy • HH:mm", Locale.getDefault())
-    Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Column(Modifier.padding(12.dp)) {
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        elevation = CardDefaults.cardElevation(0.dp) // optional: avoid tonal overlay
+    )
+    {
+        Column(
+            modifier = Modifier.padding(12.dp)
+        )  {
             Text("Employee: ${record.employeeId}", style = MaterialTheme.typography.bodyMedium)
             Text("Status: ${record.status}")
             Text("Time: ${formatter.format(Date(record.timestamp))}")

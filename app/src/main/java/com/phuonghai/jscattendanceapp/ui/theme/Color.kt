@@ -2,10 +2,15 @@ package com.phuonghai.jscattendanceapp.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Brand Colors
+val Cream = Color(0xFFFFF5F2)
+val SoftPink = Color(0xFFCCCCCC)
+val Teal = Color(0xFF568F87)
+val DarkGreen = Color(0xFF064232)
+val Black = Color(0xFF000000)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+// Optional neutrals derived from your palette
+val SoftPinkLight = Color(0xFFE6E0E9)
+val TealDim       = Color(0xFF4B7F78)
+val OutlineLight  = Color(0xFFCCCCCC)
+val OutlineDark   = Color(0xFF2A2A2A)

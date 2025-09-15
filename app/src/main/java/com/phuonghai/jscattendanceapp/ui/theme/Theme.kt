@@ -1,29 +1,59 @@
 package com.phuonghai.jscattendanceapp.ui.theme
 
-import androidx.compose.material3.*
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
+
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF6200EE),
-    onPrimary = Color.White,
-    secondary = Color(0xFF03DAC6),
-    onSecondary = Color.Black,
-    background = Color(0xFFF6F6F6),
-    onBackground = Color.Black,
+    primary = Teal,
+    onPrimary = Black,
+    primaryContainer = Teal,
+    onPrimaryContainer = Cream,
+
+    secondary = SoftPink,
+    onSecondary = Black,
+    secondaryContainer = SoftPinkLight,
+    onSecondaryContainer = Black,
+
+    background = Cream,
+    onBackground = Black,
     surface = Color.White,
-    onSurface = Color.Black,
+    onSurface = Black,
+
+    surfaceVariant = SoftPinkLight,
+    onSurfaceVariant = Black,
+
+    outline = OutlineLight,
+    outlineVariant = Color(0xFFEDEDED),
+
+    inversePrimary = Teal
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFBB86FC),
-    onPrimary = Color.Black,
-    secondary = Color(0xFF03DAC6),
-    onSecondary = Color.Black,
-    background = Color(0xFF121212),
-    onBackground = Color.White,
-    surface = Color(0xFF1E1E1E),
-    onSurface = Color.White,
+    primary = DarkGreen,
+    onPrimary = Cream,
+    primaryContainer = DarkGreen,
+    onPrimaryContainer = Cream,
+
+    secondary = SoftPink,
+    onSecondary = Black,
+    secondaryContainer = Teal,
+    onSecondaryContainer = Cream,
+
+    background = Black,
+    onBackground = Cream,
+    surface = DarkGreen,
+    onSurface = Cream,
+
+    surfaceVariant = TealDim,
+    onSurfaceVariant = Cream,
+
+    outline = OutlineDark,
+    outlineVariant = Color(0xFF0F0F0F),
+
+    inversePrimary = Teal
 )
 
 @Composable
@@ -31,9 +61,9 @@ fun AppTheme(
     darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
+    androidx.compose.material3.MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = Typography(),
+        typography = androidx.compose.material3.Typography(),
         content = content
     )
 }
