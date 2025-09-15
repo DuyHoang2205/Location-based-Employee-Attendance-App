@@ -23,76 +23,78 @@ fun SignUpScreen(
     var name by remember { mutableStateOf("") }
     val authState by viewModel.authState.collectAsState()
 
-    Column(
-
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(4.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
     ) {
-        Text(
-            text = "Location-based Employee Attendance App",
-            style = MaterialTheme.typography.headlineLarge.copy(
-                fontWeight = FontWeight.Bold
-            ),
-            textAlign = TextAlign.Center
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Location-based Employee Attendance App",
+                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
+                textAlign = TextAlign.Center
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
-        Text("Sign Up", style = MaterialTheme.typography.headlineMedium)
+            Spacer(Modifier.height(16.dp))
+            Text("Sign Up", style = MaterialTheme.typography.headlineMedium)
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(Modifier.height(16.dp))
 
-        OutlinedTextField(
-            value = name,
-            onValueChange = { name = it },
-            label = { Text("Full Name") }
-        )
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Full Name") },
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = email,
+                onValueChange = { email = it },
+                label = { Text("Email") },
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it },
-            label = { Text("Email") }
-        )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text("Password") },
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            Spacer(Modifier.height(16.dp))
+            Button(
+                onClick = { viewModel.signup(email, password, name) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Sign Up") }
 
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Password") },
-            visualTransformation = PasswordVisualTransformation()
-        )
+            Spacer(Modifier.height(8.dp))
+            TextButton(onClick = { navController.navigate("login") }) {
+                Text("Already have an account? Log in")
+            }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Button(onClick = { viewModel.signup(email, password, name) }) {
-            Text("Sign Up")
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        TextButton(onClick = { navController.navigate("login") }) {
-            Text("Already have an account? Log in")
-        }
-
-        when (authState) {
-            is AuthState.Loading -> Text("Creating account...")
-            is AuthState.Authenticated -> {
-                LaunchedEffect(Unit) {
-                    navController.navigate("home") {
-                        popUpTo("signup") { inclusive = true }
+            when (authState) {
+                is AuthState.Loading -> Text("Creating account…")
+                is AuthState.Authenticated -> {
+                    LaunchedEffect(Unit) {
+                        navController.navigate("home") {
+                            popUpTo("signup") { inclusive = true }
+                        }
                     }
                 }
+                is AuthState.Error -> Text(
+                    (authState as AuthState.Error).message,
+                    color = MaterialTheme.colorScheme.error
+                )
+                else -> {}
             }
-            is AuthState.Error -> {
-                val errorMsg = (authState as AuthState.Error).message
-                Text(errorMsg, color = MaterialTheme.colorScheme.error)
-            }
-            else -> {}
         }
     }
 }

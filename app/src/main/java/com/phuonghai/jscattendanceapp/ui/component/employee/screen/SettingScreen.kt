@@ -98,16 +98,15 @@ fun SettingScreen(vm: SettingViewModel = hiltViewModel()) {
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Update Password") }
+                    // --- Forgot Password ---
+                    Button(onClick = { showForgotDialog = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Forgot Password?")
+                    }
+
+                    if (showForgotDialog) {
+                        ForgotPasswordDialog(email = currentUserEmail, onDismiss = { showForgotDialog = false })
+                    }
                 }
-            }
-
-            // --- Forgot Password ---
-            Button(onClick = { showForgotDialog = true }, modifier = Modifier.fillMaxWidth()) {
-                Text("Forgot Password?")
-            }
-
-            if (showForgotDialog) {
-                ForgotPasswordDialog(email = currentUserEmail, onDismiss = { showForgotDialog = false })
             }
         }
     }

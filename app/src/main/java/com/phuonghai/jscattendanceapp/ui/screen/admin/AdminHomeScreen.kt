@@ -18,7 +18,7 @@ fun AdminHomeScreen(
         Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Admin – Geo-Fence", style = MaterialTheme.typography.headlineSmall)
+        // ✅ Removed duplicate header, TopAppBar handles it
 
         Card(
             shape = RoundedCornerShape(20.dp),

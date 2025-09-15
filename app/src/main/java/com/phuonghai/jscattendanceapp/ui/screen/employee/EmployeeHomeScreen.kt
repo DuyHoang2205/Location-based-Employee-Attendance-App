@@ -20,107 +20,95 @@ fun EmployeeHomeScreen(
     onViewSettings: () -> Unit,
     onViewHistory: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    Surface( // ✅ background adapts to theme
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
     ) {
-        Text("Home", style = MaterialTheme.typography.headlineSmall)
-
-        // View Profile
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onViewProfile() }
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column(Modifier.padding(16.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("My Profile", style = MaterialTheme.typography.titleMedium)
-                    Icon(Icons.Outlined.AccountCircle, contentDescription = null)
+            Text("Home", style = MaterialTheme.typography.headlineSmall)
+
+            // View Profile
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onViewProfile() }
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("My Profile", style = MaterialTheme.typography.titleMedium)
+                        Icon(Icons.Outlined.AccountCircle, contentDescription = null)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text("View my profile.", style = MaterialTheme.typography.bodyMedium)
                 }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "View my profile.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
             }
-        }
 
-        // View Geofence
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onViewAttendance() }
-        ) {
-            Column(Modifier.padding(16.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Geofence", style = MaterialTheme.typography.titleMedium)
-                    Icon(Icons.Outlined.Place, contentDescription = null)
+            // View Geofence
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onViewAttendance() }
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Geofence", style = MaterialTheme.typography.titleMedium)
+                        Icon(Icons.Outlined.Place, contentDescription = null)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text("Log in my attendance.", style = MaterialTheme.typography.bodyMedium)
                 }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "Log in my attendance.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
             }
-        }
 
-        // View Settings
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onViewSettings() }
-        ) {
-            Column(Modifier.padding(16.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Settings", style = MaterialTheme.typography.titleMedium)
-                    Icon(Icons.Outlined.Settings, contentDescription = null)
+            // View Settings
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onViewSettings() }
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Settings", style = MaterialTheme.typography.titleMedium)
+                        Icon(Icons.Outlined.Settings, contentDescription = null)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text("Adjust my settings.", style = MaterialTheme.typography.bodyMedium)
                 }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "Adjust my settings.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
             }
-        }
 
-        // View Attendance History
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onViewHistory() }
-        ) {
-            Column(Modifier.padding(16.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Attendance History", style = MaterialTheme.typography.titleMedium)
-                    Icon(Icons.Outlined.Assessment, contentDescription = null)
+            // View Attendance History
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onViewHistory() }
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Attendance History", style = MaterialTheme.typography.titleMedium)
+                        Icon(Icons.Outlined.Assessment, contentDescription = null)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text("View my attendance history.", style = MaterialTheme.typography.bodyMedium)
                 }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "View my attendance history.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
             }
+
+            Spacer(Modifier.height(24.dp))
         }
-
-
-        // Quick chips
-//        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-//            AssistChip(onClick = onViewReport, label = { Text("Open Reports") })
-//            AssistChip(onClick = onManageGeofence, label = { Text("Open Geo-Fence") })
-//        }
     }
 }

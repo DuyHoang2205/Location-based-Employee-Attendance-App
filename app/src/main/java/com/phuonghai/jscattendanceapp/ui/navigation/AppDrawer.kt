@@ -22,21 +22,21 @@ fun AppDrawer(
         AppScreen.Reports.route,
         AppScreen.AdminGeofence.route,
         AppScreen.Profile.route,
-        AppScreen.Notifications.route,
+//        AppScreen.Notifications.route,
         AppScreen.Settings.route
     )
     val adminOrder = listOf(
         AppScreen.AdminDashboard.route,
         AppScreen.AdminGeofence.route,
         AppScreen.Profile.route,
-        AppScreen.Notifications.route,
+//        AppScreen.Notifications.route,
         AppScreen.Settings.route,
     )
     val employeeOrder = listOf(
         AppScreen.Home.route,
         AppScreen.Attendance.route,
         AppScreen.Profile.route,
-        AppScreen.Notifications.route,
+//        AppScreen.Notifications.route,
         AppScreen.Settings.route
     )
 

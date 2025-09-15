@@ -5,28 +5,22 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.*
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.phuonghai.jscattendanceapp.ui.theme.GradientHeader
 import com.phuonghai.jscattendanceapp.ui.component.employee.screen.ProfileScreen
 import com.phuonghai.jscattendanceapp.ui.component.employee.screen.SettingScreen
 import com.phuonghai.jscattendanceapp.ui.screen.admin.AdminDashboardScreen
@@ -37,8 +31,10 @@ import com.phuonghai.jscattendanceapp.ui.screen.dashboard.HRDashboardScreen
 import com.phuonghai.jscattendanceapp.ui.screen.employee.AttendanceHistoryScreen
 import com.phuonghai.jscattendanceapp.ui.screen.employee.EmployeeHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
+//import com.phuonghai.jscattendanceapp.ui.screen.notifications.NotificationsScreen
+import com.phuonghai.jscattendanceapp.ui.theme.Teal
 import kotlinx.coroutines.launch
-import com.phuonghai.jscattendanceapp.ui.screen.notifications.NotificationsScreen
+
 @RequiresApi(Build.VERSION_CODES.Q)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,14 +60,12 @@ fun AppScaffold(
                     if (currentRoute == screen.route) return@AppDrawer
 
                     if (screen == AppScreen.Home) {
-                        // Reset stack to Home
                         navController.navigate(AppScreen.Home.route) {
                             popUpTo(navController.graph.startDestinationId) { inclusive = true }
                             launchSingleTop = true
                             restoreState = false
                         }
                     } else {
-                        // Navigate without restoring prior stack
                         navController.navigate(screen.route) {
                             popUpTo(navController.graph.startDestinationId) { inclusive = false }
                             launchSingleTop = true
@@ -92,8 +86,21 @@ fun AppScaffold(
                         }
                     },
                     title = { Text(titleForRoute(currentRoute, role)) },
-                    actions = { TextButton(onClick = onLogout) { Text("Logout") } },
-
+                    actions = {
+                        TextButton(onClick = onLogout) {
+                            Text(
+                                "Logout",
+                                color = MaterialTheme.colorScheme.error,   // 👈 force red
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                        containerColor = Teal,              // 👈 your custom teal
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White,
+                        actionIconContentColor = Color.White // other icons stay white
+                    )
                 )
             }
         ) { innerPadding ->
@@ -126,30 +133,27 @@ fun AppScaffold(
                 composable(AppScreen.Profile.route) { ProfileScreen() }
                 composable(AppScreen.Attendance.route) { AttendanceScreen() }
                 composable(AppScreen.Settings.route) { SettingScreen() }
-                composable(AppScreen.Notifications.route) { NotificationsScreen() }
+//                composable(AppScreen.Notifications.route) { NotificationsScreen() }
 
                 // EMPLOYEE routes
                 composable(AppScreen.AttendanceHistory.route) { AttendanceHistoryScreen() }
 
                 // HR routes
-                //composable(AppScreen.HRDashboard.route) { HRDashboardContent() }
-                composable(AppScreen.Reports.route) { AttendanceReportScreen() } // <— show your report screen
+                composable(AppScreen.Reports.route) { AttendanceReportScreen() }
 
-                // Admin / shared with HR
+                // Admin
                 composable(AppScreen.AdminDashboard.route) {
                     AdminDashboardScreen(
                         onManageGeofence = {navController.navigate(AppScreen.AdminGeofence.route)}
-                    ) }
-                composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() } // visible to ADMIN + HR
-                composable(AppScreen.HRDashboard.route) {
-                    HRDashboardScreen(
-                        onViewReport = { navController.navigate(AppScreen.Reports.route) },
-                        onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) },
-                       // onGenerateReport = {  navController.navigate (AppScreen.Reports.route) }
                     )
                 }
                 composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() }
-
+                composable(AppScreen.HRDashboard.route) {
+                    HRDashboardScreen(
+                        onViewReport = { navController.navigate(AppScreen.Reports.route) },
+                        onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
+                    )
+                }
             }
         }
     }
