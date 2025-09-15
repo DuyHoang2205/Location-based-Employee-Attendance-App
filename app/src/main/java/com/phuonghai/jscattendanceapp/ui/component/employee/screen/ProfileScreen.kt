@@ -1,21 +1,14 @@
 package com.phuonghai.jscattendanceapp.ui.component.employee.screen
 
-import android.R
-import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.*
-import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -28,10 +21,8 @@ import coil.compose.AsyncImage
 import com.phuonghai.jscattendanceapp.data.model.User
 import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceAuthViewModel
 import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.util.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     navController: NavController,
@@ -40,35 +31,57 @@ fun ProfileScreen(
 ) {
     val state = viewModel.uiState
 
-    Scaffold(
-        topBar = { TopAppBar(title = { Text("Profile") }) }
-    ) { padding ->
-        Column(
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Top
+    ) {
+        Avatar()
+
+        Spacer(Modifier.height(16.dp))
+
+        ProfileCard(user = state.user)
+
+        Spacer(Modifier.height(16.dp))
+
+        // Register Face ID card
+        Card(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Top
+                .fillMaxWidth()
+                .padding(16.dp)
+                .shadow(4.dp, RoundedCornerShape(24.dp)),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
-            Avatar()
-
-            Spacer(Modifier.height(16.dp))
-
-            ProfileCard(user = state.user)
-
-            Spacer(Modifier.height(16.dp))
-
-            // Register Face ID button
-            Button(
-                onClick = { navController.navigate("register_face") },
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Register Face ID")
+                Text(
+                    "Biometric",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(
+                    onClick = { navController.navigate("register_face") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Register Face ID")
+                }
             }
         }
     }
 }
+
 
 @Composable
 fun Avatar() {
@@ -98,8 +111,7 @@ fun ProfileCard(user: User?) {
             containerColor = MaterialTheme.colorScheme.secondaryContainer
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-    )
-    {
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -113,13 +125,18 @@ fun ProfileCard(user: User?) {
 
             ProfileRow(icon = Icons.Default.Person, label = "Role", value = user.role.name)
             Spacer(modifier = Modifier.height(12.dp))
+
+            WorkingSince(user.createdAt)
         }
     }
-    WorkingSince(user.createdAt)
 }
 
 @Composable
-fun ProfileRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String) {
+fun ProfileRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    value: String
+) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             imageVector = icon,
@@ -135,7 +152,7 @@ fun ProfileRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Str
             )
             Text(
                 text = value,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium
             )
         }
     }

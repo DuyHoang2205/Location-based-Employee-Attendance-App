@@ -1,17 +1,20 @@
 package com.phuonghai.jscattendanceapp.ui.screen.auth
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.google.firebase.auth.FirebaseAuth
+import com.phuonghai.jscattendanceapp.R
 
 @Composable
 fun SignUpScreen(
@@ -30,17 +33,32 @@ fun SignUpScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.Center,
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = "Location-based Employee Attendance App",
-                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
-                textAlign = TextAlign.Center
+            Spacer(Modifier.height(48.dp))
+
+            // --- Logo ---
+            Image(
+                painter = painterResource(id = R.mipmap.ic_launcher_foreground),
+                contentDescription = "App Logo",
+                modifier = Modifier
+                    .size(128.dp)
+                    .padding(bottom = 16.dp)
             )
 
-            Spacer(Modifier.height(16.dp))
+            // --- Title ---
+            Text(
+                text = "Phuong Hai JSC",
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontWeight = FontWeight.ExtraBold
+                ),
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(Modifier.height(32.dp))
             Text("Sign Up", style = MaterialTheme.typography.headlineMedium)
 
             Spacer(Modifier.height(16.dp))
@@ -72,7 +90,8 @@ fun SignUpScreen(
             Spacer(Modifier.height(16.dp))
             Button(
                 onClick = { viewModel.signup(email, password, name) },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
             ) { Text("Sign Up") }
 
             Spacer(Modifier.height(8.dp))

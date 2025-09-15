@@ -30,7 +30,6 @@ fun EmployeeHomeScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("Home", style = MaterialTheme.typography.headlineSmall)
 
             // View Profile
             Card(

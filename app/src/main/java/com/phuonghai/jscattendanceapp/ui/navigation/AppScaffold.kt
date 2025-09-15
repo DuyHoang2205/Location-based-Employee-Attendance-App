@@ -33,12 +33,9 @@ import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.dashboard.HRDashboardScreen
 import com.phuonghai.jscattendanceapp.ui.screen.employee.AttendanceHistoryScreen
 import com.phuonghai.jscattendanceapp.ui.screen.employee.EmployeeHomeScreen
-import com.phuonghai.jscattendanceapp.ui.screen.notifications.NotificationsScreen
 import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceAttendanceScreen
-//import com.phuonghai.jscattendanceapp.ui.screen.hr.HRHomeScreen
 import com.phuonghai.jscattendanceapp.ui.screen.faceid.RegisterFaceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
-//import com.phuonghai.jscattendanceapp.ui.screen.notifications.NotificationsScreen
 import com.phuonghai.jscattendanceapp.ui.theme.Teal
 import kotlinx.coroutines.launch
 
@@ -97,16 +94,16 @@ fun AppScaffold(
                         TextButton(onClick = onLogout) {
                             Text(
                                 "Logout",
-                                color = MaterialTheme.colorScheme.error,   // 👈 force red
+                                color = MaterialTheme.colorScheme.error,   // ✅ red logout
                                 fontWeight = FontWeight.Bold
                             )
                         }
                     },
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                        containerColor = Teal,              // 👈 your custom teal
+                        containerColor = Teal,              // ✅ teal background
                         titleContentColor = Color.White,
                         navigationIconContentColor = Color.White,
-                        actionIconContentColor = Color.White // other icons stay white
+                        actionIconContentColor = Color.White // icons stay white
                     )
                 )
             }
@@ -116,7 +113,7 @@ fun AppScaffold(
                 startDestination = AppScreen.Home.route,
                 modifier = Modifier.padding(innerPadding)
             ) {
-                // HOME: per-role landing
+                // HOME per role
                 composable(AppScreen.Home.route) {
                     when (role) {
                         UserRole.ADMIN -> AdminHomeScreen(
@@ -127,20 +124,19 @@ fun AppScaffold(
                             onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
                         )
                         UserRole.EMPLOYEE -> EmployeeHomeScreen(
-                            onViewProfile = { navController.navigate(AppScreen.Profile.route)},
-                            onViewAttendance = { navController.navigate(AppScreen.Attendance.route)},
-                            onViewSettings = { navController.navigate(AppScreen.Settings.route)},
-                            onViewHistory = { navController.navigate(AppScreen.AttendanceHistory.route)}
+                            onViewProfile = { navController.navigate(AppScreen.Profile.route) },
+                            onViewAttendance = { navController.navigate(AppScreen.Attendance.route) },
+                            onViewSettings = { navController.navigate(AppScreen.Settings.route) },
+                            onViewHistory = { navController.navigate(AppScreen.AttendanceHistory.route) }
                         )
                         else -> HomeContent()
                     }
                 }
 
-                // Common / existing
-                composable(AppScreen.Profile.route) { ProfileScreen() }
-                composable(AppScreen.Attendance.route) { AttendanceScreen() }
-                composable(AppScreen.Settings.route) { SettingScreen() }
-//                composable(AppScreen.Notifications.route) { NotificationsScreen() }
+                // Shared
+                composable(AppScreen.Profile.route) { ProfileScreen(navController = navController) }
+                composable(AppScreen.Attendance.route) { AttendanceScreen(navController) }
+                composable(AppScreen.Settings.route) { SettingScreen(navController = navController) }
 
                 // Employee
                 composable(AppScreen.AttendanceHistory.route) { AttendanceHistoryScreen() }
