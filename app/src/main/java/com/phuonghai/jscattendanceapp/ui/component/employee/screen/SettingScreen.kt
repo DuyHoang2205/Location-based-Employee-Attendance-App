@@ -17,35 +17,43 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
+import com.phuonghai.jscattendanceapp.ui.navigation.AppScreen
+import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import com.phuonghai.jscattendanceapp.ui.screen.auth.ForgotPasswordDialog
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingScreen(vm: SettingViewModel = hiltViewModel()) {
+fun SettingScreen(
+    navController: NavController,
+    role: UserRole = UserRole.ADMIN,
+    onOpenGeofence: () -> Unit = {},
+    onOpenChangePassword: () -> Unit = {},
+    onLogout: () -> Unit = {},
+    vm: SettingViewModel = hiltViewModel()
+) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val state by vm.uiState.collectAsState()
 
-    // --- Password fields ---
+    // --- State ---
     var currentPass by rememberSaveable { mutableStateOf("") }
     var newPass by rememberSaveable { mutableStateOf("") }
     var confirmPass by rememberSaveable { mutableStateOf("") }
-
     var currentVisible by remember { mutableStateOf(false) }
     var newVisible by remember { mutableStateOf(false) }
     var confirmVisible by remember { mutableStateOf(false) }
 
-    // --- Dark mode toggle ---
     var darkModeEnabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         vm.darkModeState(context).collectLatest { darkModeEnabled = it }
     }
 
-    // --- Forgot password dialog ---
     var showForgotDialog by remember { mutableStateOf(false) }
     val currentUserEmail = vm.currentUserEmail ?: ""
+    var name by rememberSaveable { mutableStateOf("") }
 
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
         Column(
@@ -73,6 +81,26 @@ fun SettingScreen(vm: SettingViewModel = hiltViewModel()) {
                     )
                 }
             }
+            Text("Settings", style = MaterialTheme.typography.headlineSmall)
+
+            // --- Profile Info (Name + Save + Face ID) ---
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                Column(
+                    Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text("Name") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
 
             // --- Change Password ---
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
@@ -82,9 +110,9 @@ fun SettingScreen(vm: SettingViewModel = hiltViewModel()) {
                 ) {
                     Text("Change Password", style = MaterialTheme.typography.titleMedium)
 
-                    PasswordTextField("Current Password", currentPass, onValueChange = { currentPass = it }, visible = currentVisible, onVisibilityChange = { currentVisible = it })
-                    PasswordTextField("New Password", newPass, onValueChange = { newPass = it }, visible = newVisible, onVisibilityChange = { newVisible = it })
-                    PasswordTextField("Confirm Password", confirmPass, onValueChange = { confirmPass = it }, visible = confirmVisible, onVisibilityChange = { confirmVisible = it })
+                    PasswordTextField("Current Password", currentPass, { currentPass = it }, currentVisible) { currentVisible = it }
+                    PasswordTextField("New Password", newPass, { newPass = it }, newVisible) { newVisible = it }
+                    PasswordTextField("Confirm Password", confirmPass, { confirmPass = it }, confirmVisible) { confirmVisible = it }
 
                     if (state.isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
 

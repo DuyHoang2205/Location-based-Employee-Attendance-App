@@ -11,6 +11,9 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +33,10 @@ import com.phuonghai.jscattendanceapp.ui.screen.attendence.AttendanceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.dashboard.HRDashboardScreen
 import com.phuonghai.jscattendanceapp.ui.screen.employee.AttendanceHistoryScreen
 import com.phuonghai.jscattendanceapp.ui.screen.employee.EmployeeHomeScreen
+import com.phuonghai.jscattendanceapp.ui.screen.notifications.NotificationsScreen
+import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceAttendanceScreen
+//import com.phuonghai.jscattendanceapp.ui.screen.hr.HRHomeScreen
+import com.phuonghai.jscattendanceapp.ui.screen.faceid.RegisterFaceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.report.AttendanceReportScreen
 //import com.phuonghai.jscattendanceapp.ui.screen.notifications.NotificationsScreen
 import com.phuonghai.jscattendanceapp.ui.theme.Teal
@@ -135,24 +142,36 @@ fun AppScaffold(
                 composable(AppScreen.Settings.route) { SettingScreen() }
 //                composable(AppScreen.Notifications.route) { NotificationsScreen() }
 
-                // EMPLOYEE routes
+                // Employee
                 composable(AppScreen.AttendanceHistory.route) { AttendanceHistoryScreen() }
 
-                // HR routes
+                // HR
                 composable(AppScreen.Reports.route) { AttendanceReportScreen() }
-
-                // Admin
-                composable(AppScreen.AdminDashboard.route) {
-                    AdminDashboardScreen(
-                        onManageGeofence = {navController.navigate(AppScreen.AdminGeofence.route)}
-                    )
-                }
-                composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() }
                 composable(AppScreen.HRDashboard.route) {
                     HRDashboardScreen(
                         onViewReport = { navController.navigate(AppScreen.Reports.route) },
                         onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
                     )
+                }
+                composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() }
+
+                // Admin
+                composable(AppScreen.AdminDashboard.route) {
+                    AdminDashboardScreen(
+                        onManageGeofence = { navController.navigate(AppScreen.AdminGeofence.route) }
+                    )
+                }
+                composable(AppScreen.AdminGeofence.route) { AdminGeofenceScreen() }
+
+                // Face ID
+                composable(AppScreen.FaceCheckIn.route) {
+                    FaceAttendanceScreen(navController = navController, isCheckIn = true)
+                }
+                composable(AppScreen.FaceCheckOut.route) {
+                    FaceAttendanceScreen(navController = navController, isCheckIn = false)
+                }
+                composable(AppScreen.RegisterFace.route) {
+                    RegisterFaceScreen(navController = navController)
                 }
             }
         }
@@ -170,18 +189,7 @@ private fun titleForRoute(route: String?, role: UserRole): String {
         }
 }
 
-@Composable private fun HomeContent() {
+@Composable
+private fun HomeContent() {
     Text("Home", modifier = Modifier.padding(16.dp))
-}
-
-@Composable private fun HRDashboardContent() {
-    Text("HR Dashboard", modifier = Modifier.padding(16.dp))
-}
-
-@Composable private fun HRStaffContent() {
-    Text("HR Staff", modifier = Modifier.padding(16.dp))
-}
-
-@Composable private fun HRReportsContent() {
-    Text("HR Reports", modifier = Modifier.padding(16.dp))
 }

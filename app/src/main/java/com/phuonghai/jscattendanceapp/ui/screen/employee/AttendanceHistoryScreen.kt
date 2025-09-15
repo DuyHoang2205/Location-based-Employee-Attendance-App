@@ -62,7 +62,6 @@ fun AttendanceHistoryScreen(
             SortButton ("Show All") { selectedFilter = RecordFilter.ALL }
             SortButton("Sort by This Week") { selectedFilter = RecordFilter.WEEK }
             SortButton("Sort by This Month") { selectedFilter = RecordFilter.MONTH }
-            SortButton("Custom") { selectedFilter = RecordFilter.CLEAR }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -70,13 +69,13 @@ fun AttendanceHistoryScreen(
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(shownRecords, key = { it.localId }) { record ->
-                AttendanceCard(record)
+                SortedAttendanceCard(record)
             }
         }
     }
 }
 @Composable
-fun AttendanceCard(record: AttendanceRecord) {
+fun SortedAttendanceCard(record: AttendanceRecord) {
     Card(
         modifier = Modifier
             .fillMaxWidth()

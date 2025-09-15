@@ -3,7 +3,7 @@ package com.phuonghai.jscattendanceapp.ui.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material.icons.outlined.Place
+
 sealed class AppScreen(
     val route: String,
     val title: String,
@@ -12,7 +12,7 @@ sealed class AppScreen(
 ) {
 
     data object Home : AppScreen(
-        route = "home_inner",
+        route = "home",
         title = "Home",
         icon = Icons.Outlined.Home,
         visibleTo = setOf(UserRole.EMPLOYEE)
@@ -32,15 +32,15 @@ sealed class AppScreen(
         visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR)
     )
     data object AdminDashboard : AppScreen(
-        route = "AdminDashboard",
-        title = "AdminDashboard",
-        icon = Icons.Outlined.Event,
+        route = "admin_dashboard",
+        title = "Admin Dashboard",
+        icon = Icons.Outlined.DashboardCustomize,
         visibleTo = setOf(UserRole.ADMIN)
     )
     data object AdminGeofence : AppScreen(
-        route = "AdminGeofence",
+        route = "admin_geofence",
         title = "Geofence",
-        icon = Icons.Outlined.Event,
+        icon = Icons.Outlined.Place,
         visibleTo = setOf(UserRole.ADMIN, UserRole.HR)
     )
 
@@ -51,14 +51,12 @@ sealed class AppScreen(
         visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR, UserRole.ADMIN)
     )
 
-
     data object HRDashboard : AppScreen(
         route = "hr_dashboard",
         title = "HR Dashboard",
         icon = Icons.Outlined.DashboardCustomize,
         visibleTo = setOf(UserRole.HR)
     )
-
 
     data object Reports : AppScreen(
         route = "hr_reports",
@@ -73,19 +71,45 @@ sealed class AppScreen(
 //        visibleTo = setOf(UserRole.EMPLOYEE, UserRole.HR, UserRole.ADMIN)
 //    )
 
-
-
-
     data object AttendanceHistory : AppScreen(
         route = "attendance_history",
         title = "Attendance History",
         icon = Icons.Outlined.ChecklistRtl,
         visibleTo = setOf(UserRole.EMPLOYEE)
     )
+    // ✅ Face features
+//    data object FaceLogin : AppScreen(
+//        route = "face_login",
+//        title = "Face Login",
+//        icon = Icons.Outlined.Face,
+//        visibleTo = emptySet() // hidden from drawer
+//    )
+
+    data object FaceCheckIn : AppScreen(
+        route = "face_checkin",
+        title = "Face Check-In",
+        icon = Icons.Outlined.Face,
+        visibleTo = emptySet() // hidden from drawer, only launched from Attendance
+    )
+
+    data object FaceCheckOut : AppScreen(
+        route = "face_checkout",
+        title = "Face Check-Out",
+        icon = Icons.Outlined.Face,
+        visibleTo = emptySet()
+    )
+
+    // ✅ Added: Register Face screen
+    data object RegisterFace : AppScreen(
+        route = "register_face",
+        title = "Register Face",
+        icon = Icons.Outlined.Face,
+        visibleTo = emptySet() // hidden from drawer, only via Profile/Settings
+    )
 }
 
 val AllScreens = listOf(
-    //share
+    // Shared
     AppScreen.Home,
     AppScreen.AdminDashboard,
     AppScreen.HRDashboard,
@@ -97,4 +121,20 @@ val AllScreens = listOf(
 //    AppScreen.Notifications,
     AppScreen.Settings,
 
+    AppScreen.Profile,
+    AppScreen.Attendance,
+    AppScreen.Settings,
+
+    // HR
+    AppScreen.HRDashboard,
+    AppScreen.Reports,
+
+    // Admin
+    AppScreen.AdminDashboard,
+    AppScreen.AdminGeofence,
+
+    // Face features
+    AppScreen.FaceCheckIn,
+    AppScreen.FaceCheckOut,
+    AppScreen.RegisterFace
 )

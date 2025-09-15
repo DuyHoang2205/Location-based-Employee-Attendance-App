@@ -20,12 +20,16 @@ import androidx.navigation.compose.rememberNavController
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.phuonghai.jscattendanceapp.ui.navigation.AppScaffold
+import com.phuonghai.jscattendanceapp.ui.navigation.AppScreen
 import com.phuonghai.jscattendanceapp.ui.navigation.UserRole
 import com.phuonghai.jscattendanceapp.ui.screen.auth.LoginScreen
+import com.phuonghai.jscattendanceapp.ui.screen.faceid.RegisterFaceScreen
 import com.phuonghai.jscattendanceapp.ui.screen.auth.SignUpScreen
 import com.phuonghai.jscattendanceapp.ui.theme.AppTheme
 import com.phuonghai.jscattendanceapp.ui.theme.ThemeViewModel
 import com.phuonghai.jscattendanceapp.utils.ensureGpsEnabled
+import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceAttendanceScreen
+//import com.phuonghai.jscattendanceapp.ui.screen.faceid.FaceLoginScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
