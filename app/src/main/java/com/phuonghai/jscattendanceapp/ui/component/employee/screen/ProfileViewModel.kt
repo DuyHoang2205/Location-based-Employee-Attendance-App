@@ -53,6 +53,11 @@ class ProfileViewModel @Inject constructor(
 //    }
 }
 
+fun formatDate(timestamp: Long): String {
+    val sdf = java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault())
+    return sdf.format(java.util.Date(timestamp))
+}
+
 data class ProfileUiState(
     val user: User? = null,
     val isLoading: Boolean = false,

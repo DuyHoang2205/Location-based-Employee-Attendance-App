@@ -127,23 +127,32 @@ fun AttendanceScreen(
                 .padding(paddingValues)
                 .padding(16.dp)
         ) {
-            // Geofence status
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Geofencing: ${if (isServiceRunning) "Active ✅" else "Inactive ❌"}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (isServiceRunning) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.error
-                )
-                AssistChip(
-                    onClick = {},
-                    label = { Text(if (isServiceRunning) "Running" else "Stopped") },
-                    enabled = false
-                )
+            Text(
+                text = "Geofencing: ${if (isServiceRunning) "Active ✅" else "Inactive ❌"}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (isServiceRunning) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.error
+            )
+
+            AssistChip(
+                onClick = {},
+                label = { Text(if (isServiceRunning) "Running" else "Stopped") },
+                enabled = false
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+//        Text("Attendance", style = MaterialTheme.typography.titleLarge)
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // --- Manual Start/Stop ---
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = {
+                if (!isServiceRunning) coarseLocationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                else stopGeofenceService(context) { isServiceRunning = false }
+            }, modifier = Modifier.weight(1f)) {
+                Text(if (isServiceRunning) "Stop Geofence" else "Start Geofence")
             }
 
             Spacer(Modifier.height(12.dp))
