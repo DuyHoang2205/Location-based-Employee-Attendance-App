@@ -64,26 +64,7 @@ fun SettingScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // --- Dark Mode ---
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Dark Mode", Modifier.weight(1f))
-                    Switch(
-                        checked = darkModeEnabled,
-                        onCheckedChange = {
-                            darkModeEnabled = it
-                            vm.setDarkMode(context, it)
-                        }
-                    )
-                }
-            }
-            Text("Settings", style = MaterialTheme.typography.headlineSmall)
-
-            // --- Profile Info (Name + Save + Face ID) ---
+// --- Profile Info (Name + Save + Face ID) ---
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
@@ -99,8 +80,21 @@ fun SettingScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
+
+                    Button(
+                        onClick = {
+                            if (name.isNotBlank()) {
+                                vm.updateUserName(name) // 🔑 Call ViewModel to update
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Text("Save")
+                    }
                 }
             }
+
 
             // --- Change Password ---
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {

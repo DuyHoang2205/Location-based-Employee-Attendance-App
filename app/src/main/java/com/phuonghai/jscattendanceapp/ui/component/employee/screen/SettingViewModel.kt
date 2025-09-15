@@ -63,6 +63,32 @@ class SettingViewModel @Inject constructor(
         }
     }
 
+    /** Update user display name */
+    fun updateUserName(newName: String) {
+        _uiState.value = SettingUiState(isLoading = true)
+        viewModelScope.launch {
+            when (val result = authRepo.updateUserName(newName)) {
+                is Resource.Success -> {
+                    _uiState.value = SettingUiState(
+                        isLoading = false,
+                        success = true,
+                        message = "Name updated successfully"
+                    )
+                }
+                is Resource.Error -> {
+                    _uiState.value = SettingUiState(
+                        isLoading = false,
+                        success = false,
+                        message = result.message ?: "Failed to update name"
+                    )
+                }
+                is Resource.Loading -> {
+                    _uiState.value = SettingUiState(isLoading = true)
+                }
+            }
+        }
+    }
+
     /** Reset UI message */
     fun resetMessage() {
         _uiState.value = _uiState.value.copy(message = null, success = false)

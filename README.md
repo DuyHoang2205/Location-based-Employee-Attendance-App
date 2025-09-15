@@ -3,53 +3,60 @@
 
 ```
 app/
-├── data/
-│   ├── local/                      # Room database
-│   │    ├── AttendanceDao.kt
-│   │    ├── AttendanceEntity.kt
-│   │    └── AppDatabase.kt
-│   ├── remote/                     # Firebase services (WIP)
-│   │    ├── FirebaseService.kt
-│   │    └── AuthService.kt
-│   ├── repository/
-│   │    ├── AuthRepository.kt
-│   │    ├── AttendanceRepository.kt
-│   │    └── AttendanceRepositoryImpl.kt
-│   └── model/
-│        ├── Attendance.kt
-│        └── User.kt 
+├── src/
+│   ├── main/java/com/phuonghai/jscattendanceapp
+│   │   ├── MyApplication.kt
+│   │   ├── MainActivity.kt
+│   │   │
+│   │   ├── ui/
+│   │   │   ├── navigation/         # Drawer, Scaffold, Screens, Role
+│   │   │   ├── theme/              # Material3 theme, gradients
+│   │   │   ├── component/
+│   │   │   │   └── employee/screen/ # Profile, Settings
+│   │   │   └── screen/
+│   │   │       ├── auth/           # Login, Signup, AuthViewModel
+│   │   │       ├── attendance/     # AttendanceScreen, AttendanceViewModel
+│   │   │       ├── faceid/         # FaceAttendanceScreen, CameraPreview, RegisterFaceScreen, FaceAuthViewModel
+│   │   │       │                    
+│   │   │       └── hr/             # HRDashboard, Reports
+│   │   │
+│   │   ├── data/
+│   │   │   ├── local/              # Room (AttendanceDao, Entity, DB)
+│   │   │   ├── remote/             # Firebase services (Auth, Firestore)
+│   │   │   ├── repository/         # Repository interfaces & impl
+│   │   │   └── model/              # Attendance, User
+│   │   │
+│   │   ├── domain/
+│   │   │   └── usecase/            # CheckIn, GetHistory, SyncOffline
+│   │   │
+│   │   ├── di/                     # Hilt DI modules
+│   │   └── utils/                  # Location, DateTime, Attendance utils
+│   │
+│   ├── androidTest/                # Compose UI Tests
+│   │   ├── CustomTestRunner.kt
+│   │   ├── ui/screen/auth/LoginScreenTest.kt
+│   │   ├── ui/screen/settings/SettingScreenTest.kt
+│   │   └── ui/screen/report/AttendanceReportScreenTest.kt
+│   │
+│   └── test/                       # Unit Tests
+│       ├── SyncRetryTest.kt
+│       ├── utils/AttendanceUtilsTest.kt
+│       ├── utils/AttendanceValidatorTest.kt
+│       └── model/AttendanceRecordTest.kt
 │
-├── domain/
-│    ├── usecase/
-│    │    ├── CheckInUseCase.kt
-│    │    ├── GetAttendanceHistoryUseCase.kt
-│    │    └── SyncOfflineDataUseCase.kt
-│
-├── ui/
-│    ├── auth/
-│    │    ├── LoginScreen.kt
-│    │    ├── SignupScreen.kt
-│    │    └── AuthViewModel.kt
-│    ├── home/
-│    │    └── HomeScreen.kt
-│    ├── attendance/
-│    │    ├── AttendanceScreen.kt
-│    │    └── AttendanceViewModel.kt
-│    ├── navigation/                # (WIP) NavGraph, Routes
-│    └── theme/                     # Material3 theme setup
-│
-├── utils/                          # Helper classes
-│    ├── LocationUtils.kt
-│    └── DateTimeFormat.kt
-│
-├── di/                             # Dependency injection
-│    ├── AppModule.kt
-│    └── DatabaseModule.kt
-│
-├── MainActivity.kt
-├── MyApplication.kt
 └── build.gradle
+
 ```
+---
+# 🔑 Features
+- Authentication: Email/Password via Firebase
+- Face Recognition Login: Register and log in with personal face embedding
+- Attendance Logging: Auto check-in/out based on geofence
+- Profile & Settings: Update user details, theme, preferences
+- Offline Sync: Room DB + Firestore merge
+- HR Reports: Attendance summaries (Present/Absent/Late)
+- Dark/Light Theme with gradient header auto-adapt
+- Unit & UI Testing integrated
 ---
 # 🛠️ Tech Stack
 - Language: Kotlin
@@ -57,7 +64,10 @@ app/
 - Architecture: MVVM + Clean Architecture
 - Database: Room (local persistence)
 - Backend: Firebase Authentication (working), Firestore (planned)
+- AI/ML: Face Recognition (custom embeddings, Firestore storage)
+- Model: MobileFaceNet
 - DI: Hilt
+- Asynchronous: Coroutines + StateFlow
 ---
 # ⚙️ Setup Instructions
 
@@ -69,7 +79,8 @@ git clone <repo-url>
 3. Add your google-services.json from Firebase Console → App Settings.
 4. Run Gradle sync.
 5. Launch the app on an emulator/real device.
-6. Other: Coroutines, StateFlow for reactive UI
+6. App requires camera permission for Face ID login
+7. Other: Coroutines, StateFlow for reactive UI
 ---
 # Example Authentication is done for testing purposes
 - AuthRepository.kt: Handles login, signup, and logout using FirebaseAuth.
@@ -121,17 +132,52 @@ As required, we implemented **Jetpack Compose UI tests** to verify core workflow
 
 ---
 
-# Dependencies
- * What I haven't add!
+# 📦 Dependencies
+ **Core**
+- `androidx.core:core-ktx`
+- `androidx.lifecycle:lifecycle-runtime-ktx`
+- `androidx.activity:activity-compose`
+- `androidx.navigation:navigation-compose`
+- `androidx.hilt:hilt-navigation-compose`
+- `androidx.room:room-runtime + room-ktx + room-compiler (kapt)`
 
-**UI dependencies**
- - Please add UI or Compose dependencies(I haven't added any yet)
+**Compose**
+- `androidx.compose.ui:ui`
+- `androidx.compose.material3:material3`
+- `androidx.compose.foundation:foundation`
+- `androidx.compose.ui:ui-tooling-preview`
+- `androidx.compose.ui:ui-tooling`
+
+**Firebase**
+- `com.google.firebase:firebase-auth`
+- `com.google.firebase:firebase-firestore`
+- `com.google.firebase:firebase-storage`
+
+**Hilt**
+- `com.google.dagger:hilt-android`
+- `com.google.dagger:hilt-compiler (kapt)`
+
+**ML & Camera**
+- `androidx.camera:camera-core`
+- `androidx.camera:camera-lifecycle`
+- `androidx.camera:camera-view`
+- `androidx.camera:camera-camera2`
+
+**Testing**
+- `junit:junit`
+- `androidx.test.ext:junit`
+- `androidx.test.espresso:espresso-core`
+- `androidx.compose.ui:ui-test-junit4`
+- `androidx.compose.ui:ui-test-manifest`
+- `com.google.dagger:hilt-android-testing`
+- `com.google.dagger:hilt-android-compiler (androidTest kapt)`
+
 
 **Testing dependencies (added)**
  - `androidx.compose.ui:ui-test-junit4`
  - `androidx.compose.ui:ui-test-manifest`
  - `com.google.dagger:hilt-android-testing`
- - `com.google.dagger:hilt-android-compiler` (kapt for androidTest)
+ - `com.google.dagger:hilt-android-compiler (kapt for androidTest)`
  
  ## Backend Dependencies
     - Firebase Firestore ✔️

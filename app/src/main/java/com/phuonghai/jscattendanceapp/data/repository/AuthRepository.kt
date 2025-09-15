@@ -102,4 +102,15 @@ class AuthRepository @Inject constructor(
             Resource.Error(e.message ?: "Failed to send reset email", e)
         }
     }
+
+    suspend fun updateUserName(newName: String): Resource<Unit> {
+        val uid = auth.currentUser?.uid ?: return Resource.Error("No user logged in")
+        return try {
+            usersCol.document(uid).update("name", newName).await()
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Failed to update name", e)
+        }
+    }
+
 }
